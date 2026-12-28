@@ -8,7 +8,8 @@ const pages = [
   { tag: '05 · Using Snoop', title: 'Diagnostics', body: 'Rules, severities, baselines, and sweeping routes to widen what gets measured.', href: '/docs/diagnostics' },
   { tag: '06 · Integrations', title: 'Vite and Next.js', body: 'Set up the dev-only adapters for either framework.', href: '/docs/vite' },
   { tag: '07 · Reference', title: 'Configuration and CLI', body: 'Every snoop.config.ts option, plus snoop init and snoop scan.', href: '/docs/configuration' },
-  { tag: '08 · Reference', title: 'Troubleshooting', body: 'What to check when the dashboard is offline, empty or cannot find a source file.', href: '/docs/troubleshooting' },
+  { tag: '08 · Reference', title: 'Packages', body: 'What snoop-ui and each @snoopui/* package does, and how they depend on each other.', href: '/docs/packages' },
+  { tag: '09 · Reference', title: 'Troubleshooting', body: 'What to check when the dashboard is offline, empty or cannot find a source file.', href: '/docs/troubleshooting' },
 ];
 
 export default function DocsHome() {

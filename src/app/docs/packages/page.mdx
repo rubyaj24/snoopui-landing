@@ -1,0 +1,78 @@
+import { Callout, DocHeader } from '@/components/doc';
+
+export const metadata = { title: 'Packages · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="REFERENCE / 08"
+  title="Packages"
+  lead="Snoop is published as one package you install, snoop-ui, and six @snoopui/* packages it depends on. All seven are released together at the same version."
+/>
+
+<Callout title="Install snoop-ui only">
+  `npm i -D snoop-ui` brings everything else. Import from `snoop-ui/vite` or `snoop-ui/next`, not from the scoped packages. Their APIs can change between releases.
+</Callout>
+
+## How they fit together
+
+```text
+snoop-ui                   what you install
+├── @snoopui/adapter-vite  Vite plugin, /ui dashboard, dev-server API
+│   ├── @snoopui/unplugin  source tagging transform
+│   ├── @snoopui/runtime   agent that runs in your app
+│   └── @snoopui/core
+├── @snoopui/adapter-next  Next.js integration (internal)
+│   ├── @snoopui/adapter-vite
+│   └── @snoopui/core
+├── @snoopui/cli           snoop init, snoop scan
+│   └── @snoopui/core
+└── @snoopui/core          scanner, styles, rules, schemas, server
+```
+
+## The packages
+
+### snoop-ui
+
+The package you install. It re-exports the integrations and ships the `snoop` command.
+
+| Entry | What it gives you |
+| --- | --- |
+| `snoop-ui/vite` | The Vite plugin. Add `snoop()` before `react()`. |
+| `snoop-ui/next` | `withSnoop()` for `next.config.ts` and `register()` for `instrumentation.ts`. |
+| `snoop-ui` | `defineConfig()` for `snoop.config.ts`. |
+| `snoop` (bin) | The CLI: `snoop init` and `snoop scan`. |
+
+Peer dependencies: React `^18.3.0 || ^19.0.0`, plus Vite `^6.3.1 || ^7.0.0 || ^8.0.0` or Next.js `^15.0.0 || ^16.0.0`, and optionally Tailwind CSS `^3.4.0 || ^4.0.0`.
+
+### @snoopui/core
+
+The engine every other package uses. It holds:
+
+- **Scanner:** parses your source with Babel and react-docgen, finds exported components and their props, and builds the `renders` and `imports` graph.
+- **Styles:** reads CSS, CSS Modules and Tailwind with PostCSS to map runtime values back to a file and line.
+- **Rules:** the deterministic diagnostics, plus the cascade and token-impact views.
+- **Schemas and protocols:** the Zod schemas for the manifest, config, diagnostics and session, and the messages between the dashboard and the agent.
+- **Server:** the HTTP and WebSocket handlers behind `/__snoop/*`.
+
+### @snoopui/runtime
+
+The browser agent. It runs inside your app during development, measures rendered elements, reads computed styles from the CSSOM, and answers the dashboard over the WebSocket bridge. It never runs in a production build.
+
+### @snoopui/unplugin
+
+The source-tagging transform. While your dev server compiles JSX, it adds a `data-snoop-src="file:line:col"` attribute to intrinsic elements, so a click in the preview leads back to the line that rendered it. It is built on unplugin, so the same transform can serve other bundlers.
+
+### @snoopui/adapter-vite
+
+The Vite integration. It applies only on the dev server (`apply: 'serve'`), wires in the tagging transform and the runtime agent, serves the dashboard at `/ui`, and mounts the read-only API and WebSocket bridge under `/__snoop`. On Vite it also renders components in isolation in Canvas mode.
+
+### @snoopui/adapter-next
+
+The Next.js App Router integration, for Turbopack and webpack. `withSnoop()` adds the tagging loader, and `register()` starts a separate Snoop server for the dashboard, at `http://127.0.0.1:4123/ui` by default. It reads `snoop.config.ts`. This package is internal: use `snoop-ui/next`.
+
+### @snoopui/cli
+
+The command line. `snoop init` creates `snoop.config.ts` and, on Next.js, adds the agent script to the root layout. `snoop scan` writes `.snoop/manifest.json` without opening the dashboard, for scripts and CI. See [Configuration and CLI](/docs/configuration).
+
+## Versions
+
+The seven packages share one version number and are released together with Changesets. Per-package notes live in each package's `CHANGELOG.md` in the [snoop-ui repository](https://github.com/rubyaj24/snoop-ui/tree/HEAD/packages). The [Changelog](/changelog) has the user-facing summary of every release.
