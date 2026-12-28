@@ -118,6 +118,7 @@ export function TryDemo() {
   const [pick, setPick] = useState<Pick | null>(null);
   const [boxModel, setBoxModel] = useState(false);
   const [skeleton, setSkeleton] = useState(false);
+  const [editorNote, setEditorNote] = useState<{ top: number; right: number } | null>(null);
   const [tab, setTab] = useState<'Preview' | 'Source'>('Preview');
   const [itab, setITab] = useState<'Props' | 'Styles' | 'Issues'>('Styles');
   const [query, setQuery] = useState('');
@@ -282,7 +283,7 @@ export function TryDemo() {
     const top = [...uses.entries()].filter(([k]) => k.startsWith('--s-')).sort((a, b) => b[1] - a[1])[0] ?? ['--s-3', 0];
     setStats({ elements: all.length, near, token: top[0], tokenPx: SPACE.find(([k]) => k === top[0])?.[1] ?? 16, tokenUses: top[1] });
     setItems(list);
-    setPick(null); setBoxModel(false); setSkeleton(false); setTab('Preview'); setITab('Styles'); setQuery(''); setHint('An example plays first.');
+    setPick(null); setBoxModel(false); setSkeleton(false); setEditorNote(null); setTab('Preview'); setITab('Styles'); setQuery(''); setHint('An example plays first.');
     root.hidden = false;
     document.documentElement.classList.add('try-open');
     p.style.height = '';
@@ -400,7 +401,7 @@ export function TryDemo() {
     select(el);
   };
 
-  const restart = () => { setPick(null); setBoxModel(false); setSkeleton(false); setTab('Preview'); setITab('Styles'); hoverEl.current = null; const p = page(); if (p) p.scrollTo({ top: 0 }); setTimeout(playExample, 50); };
+  const restart = () => { setPick(null); setBoxModel(false); setSkeleton(false); setEditorNote(null); setTab('Preview'); setITab('Styles'); hoverEl.current = null; const p = page(); if (p) p.scrollTo({ top: 0 }); setTimeout(playExample, 50); };
 
   const issues = pick ? pick.findings.filter((x) => x.tone === 'warn') : [];
   const shown = items.filter((it) => it.label.toLowerCase().includes(query.trim().toLowerCase()));
@@ -468,7 +469,11 @@ export function TryDemo() {
             <span className="td-pill">{pick ? `<${pick.tag}>` : 'Page'}</span>
           </div>
           <div className="td-mono td-path-line">{pick ? pick.file : 'src/app/page.tsx'}&nbsp;&nbsp;·&nbsp;&nbsp;{pick ? `Used in ${pick.same} place${pick.same > 1 ? 's' : ''}` : `${stats.elements} elements`}</div>
-          <button type="button" className="td-primary td-editor" onClick={() => setHint(pick ? `In your project this opens ${pick.file} in your editor.` : 'Select something first.')}>Open in editor</button>
+          <div className="td-editor">
+            <button type="button" className="td-primary" aria-describedby="td-editor-note" aria-expanded={!!editorNote} onClick={(e) => { stopExample(); const r = e.currentTarget.getBoundingClientRect(); setEditorNote((v) => (v ? null : { top: r.bottom + 8, right: window.innerWidth - r.right })); }}>
+              Open in editor <span className="td-demo-tag">Demo</span>
+            </button>
+          </div>
           <div className="td-tabs">
             {(['Preview', 'Source'] as const).map((x) => (
               <button key={x} type="button" className="td-tab" aria-pressed={tab === x} onClick={() => { stopExample(); setTab(x); }}>{x}</button>
@@ -566,6 +571,14 @@ export function TryDemo() {
         <span className="td-ripple" />
       </div>
     </div>
+    {editorNote && state !== 'closed' && (
+      <div id="td-editor-note" role="status" className="td-pop td-fade" style={{ top: editorNote.top, right: editorNote.right }}>
+        <b>This is a demo.</b> In your project, this opens{' '}
+        <code>{pick ? pick.file : 'the selected component'}</code> at the right line in your editor. Set <code>editor</code> in{' '}
+        <code>snoop.config.ts</code> to pick VS Code, Cursor or another editor.
+        <button type="button" className="td-pop-x" onClick={() => setEditorNote(null)} aria-label="Dismiss"><X size={13} /></button>
+      </div>
+    )}
     </>
   );
 }
