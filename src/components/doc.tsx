@@ -240,3 +240,42 @@ export function SweepIllustration() {
     </figure>
   );
 }
+
+/* ---------- Package graph ---------- */
+type Pkg = { name: string; role: string; href: string; tone?: 'accent' | 'internal' };
+function PkgCard({ p }: { p: Pkg }) {
+  return (
+    <a href={p.href} className={`pkg-card${p.tone === 'accent' ? ' pkg-accent' : ''}`}>
+      <span className="pkg-name">{p.name}</span>
+      <span className="pkg-role">{p.tone === 'internal' && <span className="pkg-tag">internal</span>}{p.role}</span>
+    </a>
+  );
+}
+
+export function PackageGraph() {
+  const top: Pkg = { name: 'snoop-ui', role: 'What you install · snoop-ui/vite · snoop-ui/next · snoop', href: '#snoop-ui', tone: 'accent' };
+  const mid: Pkg[] = [
+    { name: '@snoopui/adapter-vite', role: 'Vite plugin, /ui dashboard, dev-server API', href: '#snoopuiadapter-vite' },
+    { name: '@snoopui/adapter-next', role: 'Next.js App Router integration', href: '#snoopuiadapter-next', tone: 'internal' },
+    { name: '@snoopui/cli', role: 'snoop init · snoop scan', href: '#snoopuicli' },
+  ];
+  const leaf: Pkg[] = [
+    { name: '@snoopui/unplugin', role: 'Tags JSX with data-snoop-src', href: '#snoopuiunplugin' },
+    { name: '@snoopui/runtime', role: 'Agent that measures your app', href: '#snoopuiruntime' },
+  ];
+  const core: Pkg = { name: '@snoopui/core', role: 'Scanner, styles, rules, schemas, server. Used by every package.', href: '#snoopuicore' };
+  return (
+    <figure className="my-8">
+      <div className="pkg-graph" role="img" aria-label="snoop-ui depends on adapter-vite, adapter-next and cli. adapter-vite uses unplugin and runtime. adapter-next uses adapter-vite. Every package uses core.">
+        <div className="pkg-row"><PkgCard p={top} /></div>
+        <div className="pkg-link" aria-hidden="true"><span>depends on</span></div>
+        <div className="pkg-row pkg-row-3">{mid.map((p) => <PkgCard key={p.name} p={p} />)}</div>
+        <div className="pkg-link pkg-link-left" aria-hidden="true"><span>adapter-vite uses</span></div>
+        <div className="pkg-row pkg-row-leaf">{leaf.map((p) => <PkgCard key={p.name} p={p} />)}</div>
+        <div className="pkg-link" aria-hidden="true"><span>all of the above use</span></div>
+        <div className="pkg-row"><PkgCard p={core} /></div>
+      </div>
+      <figcaption className="caption">Arrows point from a package to what it depends on. adapter-next also builds on adapter-vite. Click a package to jump to it.</figcaption>
+    </figure>
+  );
+}

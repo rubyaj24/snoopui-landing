@@ -1,4 +1,4 @@
-import { Callout, DocHeader } from '@/components/doc';
+import { Callout, DocHeader, PackageGraph } from '@/components/doc';
 
 export const metadata = { title: 'Packages · Snoop UI docs' };
 
@@ -14,19 +14,7 @@ export const metadata = { title: 'Packages · Snoop UI docs' };
 
 ## How they fit together
 
-```text
-snoop-ui                   what you install
-├── @snoopui/adapter-vite  Vite plugin, /ui dashboard, dev-server API
-│   ├── @snoopui/unplugin  source tagging transform
-│   ├── @snoopui/runtime   agent that runs in your app
-│   └── @snoopui/core
-├── @snoopui/adapter-next  Next.js integration (internal)
-│   ├── @snoopui/adapter-vite
-│   └── @snoopui/core
-├── @snoopui/cli           snoop init, snoop scan
-│   └── @snoopui/core
-└── @snoopui/core          scanner, styles, rules, schemas, server
-```
+<PackageGraph />
 
 ## The packages
 
