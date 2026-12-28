@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { Footer, Header } from '@/components/chrome';
-import { getChangelogHtml, getLatestVersion } from '@/lib/releases';
+import { getChangelogHtml, getLatestVersion, getVersions } from '@/lib/releases';
 
 export const metadata: Metadata = { title: 'Changelog · Snoop UI', description: 'What changed in each Snoop UI release.' };
 
 const repo = 'https://github.com/rubyaj24/snoop-ui';
 
 export default async function Changelog() {
-  const [html, version] = await Promise.all([getChangelogHtml(), getLatestVersion()]);
+  const [html, version, versions] = await Promise.all([getChangelogHtml(), getLatestVersion(), getVersions()]);
   return (
     <>
       <Header />
@@ -29,6 +29,34 @@ export default async function Changelog() {
             <p className="mt-10 pb-20 text-[var(--muted)]">
               The changelog could not be loaded right now. Read it on <a className="link" href={`${repo}/blob/HEAD/CHANGELOG.md`} target="_blank" rel="noreferrer">GitHub</a>.
             </p>
+          )}
+          {versions && versions.length > 0 && (
+            <section className="doc-content pb-20" aria-labelledby="all-versions">
+              <h2 id="all-versions">All versions on npm</h2>
+              <p>
+                Every published version, including pre-releases and deprecated ones. Deprecated versions still install, but npm prints the
+                warning shown here.
+              </p>
+              <div className="overflow-x-auto">
+                <table>
+                  <thead><tr><th>Version</th><th>Published</th><th>Status</th></tr></thead>
+                  <tbody>
+                    {versions.map((v) => (
+                      <tr key={v.version} className={v.deprecated ? 'is-deprecated' : undefined}>
+                        <td><code>{v.version}</code></td>
+                        <td className="tabular-nums">{v.date ?? '—'}</td>
+                        <td>
+                          {v.latest && <span className="badge badge-green">latest</span>}
+                          {v.deprecated && <><span className="badge badge-red">deprecated</span> <span className="ml-1">{v.deprecated}</span></>}
+                          {!v.latest && !v.deprecated && v.prerelease && <span className="badge badge-amber">pre-release</span>}
+                          {!v.latest && !v.deprecated && !v.prerelease && <span className="badge">release</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
         </div>
       </main>

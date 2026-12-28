@@ -68,3 +68,32 @@ export async function getChangelogHtml(): Promise<string | null> {
     return null;
   }
 }
+
+export type NpmVersion = { version: string; date: string | null; deprecated: string | null; latest: boolean; prerelease: boolean };
+
+/* Every published version, newest first, including deprecated ones and their npm message. */
+export async function getVersions(): Promise<NpmVersion[] | null> {
+  try {
+    const res = await fetch('https://registry.npmjs.org/snoop-ui', HOUR);
+    if (!res.ok) return null;
+    const data: {
+      'dist-tags'?: { latest?: string };
+      time?: Record<string, string>;
+      versions?: Record<string, { deprecated?: string }>;
+    } = await res.json();
+    const latest = data['dist-tags']?.latest;
+    return Object.entries(data.versions ?? {})
+      .map(([version, meta]) => ({
+        version,
+        at: data.time?.[version] ?? '',
+        date: data.time?.[version]?.slice(0, 10) ?? null,
+        deprecated: meta.deprecated ?? null,
+        latest: version === latest,
+        prerelease: version.includes('-'),
+      }))
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .map(({ at: _at, ...v }) => v);
+  } catch {
+    return null;
+  }
+}
