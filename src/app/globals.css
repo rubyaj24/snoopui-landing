@@ -396,3 +396,12 @@ html.try-open [data-page] *{cursor:default}
 .doc-content [data-rehype-pretty-code-figure] code span{color:var(--shiki-light)}
 html.dark .doc-content [data-rehype-pretty-code-figure] code span{color:var(--shiki-dark)}
 .doc-content [data-rehype-pretty-code-figure] code{display:grid}
+/* Try it now: toolbar tools */
+.td-tools{display:inline-flex;gap:2px;border-radius:10px;padding:3px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff14}
+.td-tools .td-tool{color:#a9a3c2}
+.td-tools .td-tool[aria-pressed=true]{background:#713fff;color:#fff}
+@media (hover:hover) and (pointer:fine){.td-tools .td-tool[aria-pressed=true]:hover{background:#5829d1}}
+html.try-open [data-page].td-skel *{color:transparent!important;background:transparent!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px #a98bff73!important;text-shadow:none!important;fill:transparent!important;stroke:#a98bff73!important;transition:none!important}
+html.try-open [data-page].td-skel img,html.try-open [data-page].td-skel svg{opacity:.35}
+html.try-open [data-page].td-grid{background-image:linear-gradient(#a98bff26 1px,transparent 1px),linear-gradient(90deg,#a98bff26 1px,transparent 1px);background-size:8px 8px;background-attachment:local}
+@media (width<=56rem){.td-tools{margin-left:auto}.td-top .td-grow{display:none}}

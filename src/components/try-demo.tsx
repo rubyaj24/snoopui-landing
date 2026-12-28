@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Layers, MousePointer2, Play, RotateCcw, X } from 'lucide-react';
+import { Box, Grid3x3, Layers, MousePointer2, Play, RotateCcw, Scan, SquareDashed, X } from 'lucide-react';
 
 /*
  * "Try it now", modelled on usegui.com: the live page shrinks into the Snoop workbench.
@@ -94,6 +94,11 @@ export function TryDemo() {
   const [state, setState] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
   const [pick, setPick] = useState<Pick | null>(null);
   const [boxModel, setBoxModel] = useState(false);
+  const [inspect, setInspect] = useState(true);
+  const [skeleton, setSkeleton] = useState(false);
+  const [grid, setGrid] = useState(false);
+  const inspectRef = useRef(true);
+  inspectRef.current = inspect;
   const [hint, setHint] = useState('An example plays first.');
   const [items, setItems] = useState<{ label: string; el: Element }[]>([]);
 
@@ -239,7 +244,7 @@ export function TryDemo() {
     p.querySelectorAll('main section h2').forEach((h) => add((h.textContent ?? '').trim(), h.closest('section')));
     add('Footer', p.querySelector('footer'));
     setItems(list);
-    setPick(null); setBoxModel(false); setHint('An example plays first.');
+    setPick(null); setBoxModel(false); setInspect(true); setSkeleton(false); setGrid(false); setHint('An example plays first.');
     root.hidden = false;
     document.documentElement.classList.add('try-open');
     p.style.height = '';
@@ -289,6 +294,15 @@ export function TryDemo() {
     }).catch(() => {});
   }, [state, stopExample]);
 
+  /* Page-level tools: skeleton strips styling, grid draws an 8px grid. */
+  useEffect(() => {
+    const p = page();
+    if (!p) return;
+    const on = state !== 'closed' && state !== 'closing';
+    p.classList.toggle('td-skel', on && skeleton);
+    p.classList.toggle('td-grid', on && grid);
+  }, [state, skeleton, grid]);
+
   /* Open from any TryDemoButton. */
   useEffect(() => {
     const onTry = (e: Event) => open((e as CustomEvent<HTMLElement>).detail ?? null);
@@ -301,15 +315,26 @@ export function TryDemo() {
     const p = page();
     if (!p || state === 'closed') return;
     const onClick = (e: MouseEvent) => {
+      if (!inspectRef.current) { if ((e.target as Element).closest?.('a')) e.preventDefault(); return; }
       e.preventDefault(); e.stopPropagation();
       if (state !== 'open') return;
       stopExample();
       select(pickTarget(e.target, p));
     };
-    const onMove = (e: PointerEvent) => { hoverEl.current = pickTarget(e.target, p); };
+    const onMove = (e: PointerEvent) => { hoverEl.current = inspectRef.current ? pickTarget(e.target, p) : null; };
     const onLeave = () => { hoverEl.current = null; };
     const onDown = () => { if (state === 'open') stopExample(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.isContentEditable) return;
+      const k = e.key.toLowerCase();
+      if (k === 'v') setInspect((v) => !v);
+      else if (k === 'b') setBoxModel((v) => !v);
+      else if (k === 's') setSkeleton((v) => !v);
+      else if (k === 'g') setGrid((v) => !v);
+      else return;
+      stopExample();
+    };
     const onResize = () => { measure(); p.style.height = `${geo.current.h}px`; p.getAnimations().forEach((a) => a.cancel()); p.style.transform = tf(); };
     p.addEventListener('click', onClick, true);
     p.addEventListener('pointermove', onMove);
@@ -350,7 +375,13 @@ export function TryDemo() {
         <span className="td-brand">Snoop <span className="text-[#ff49b4]">UI</span></span>
         <span className="td-path"><span className="td-live" />localhost:3000 <span>/</span> ui</span>
         <span className="td-grow" />
-        <span className="td-status" aria-live="polite">{hint}</span>
+        <div className="td-tools" role="toolbar" aria-label="Tools">
+          <button type="button" className="td-tool" aria-pressed={inspect} onClick={() => { stopExample(); setInspect((v) => !v); }} title="Inspect (V)" aria-label="Inspect"><MousePointer2 size={15} /></button>
+          <button type="button" className="td-tool" aria-pressed={boxModel} onClick={() => { stopExample(); setBoxModel((v) => !v); }} title="Box model (B)" aria-label="Box model"><Scan size={15} /></button>
+          <button type="button" className="td-tool" aria-pressed={skeleton} onClick={() => { stopExample(); setSkeleton((v) => !v); }} title="Skeleton (S)" aria-label="Skeleton"><SquareDashed size={15} /></button>
+          <button type="button" className="td-tool" aria-pressed={grid} onClick={() => { stopExample(); setGrid((v) => !v); }} title="8px grid (G)" aria-label="Grid"><Grid3x3 size={15} /></button>
+        </div>
+        <span className="td-grow" />        <span className="td-status" aria-live="polite">{hint}</span>
         <button type="button" className="td-tool" onClick={restart} aria-label="Start the example again" title="Start again"><RotateCcw size={14} /></button>
         <button ref={closeRef} type="button" className="td-done" onClick={close}><X size={14} /> Close demo</button>
       </header>
