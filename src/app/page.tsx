@@ -5,6 +5,7 @@ import { Header, Footer } from '@/components/chrome';
 import { TryDemo, TryDemoButton } from '@/components/try-demo';
 import { WoofDog } from '@/components/woof-dog';
 import { DownloadCount } from '@/components/download-count';
+import { Compare } from '@/components/compare';
 import { CopyCommand } from '@/components/copy-command';
 import { StyleRowIllustration } from '@/components/doc';
 import { BoxModelScene, MeasureScene, SelectScene, SkeletonScene } from '@/components/step-scenes';
@@ -124,6 +125,14 @@ export default defineConfig({
           <p className="caption">The plugin runs only on the dev server. On Next.js, follow the <Link className="link" href="/docs/nextjs">Next.js guide</Link>.</p>
         </section>
 
+        <section id="compare" className="mt-24">
+          <h2 className="h2">How it compares</h2>
+          <p className="max-w-[40rem] text-[var(--muted)]">
+            Other tools show you a component, a story or the DOM. Snoop starts from your repository, so it can say what exists, where it is used,
+            what is unused, and which line set each value on screen. It works alongside them, not instead of them.
+          </p>
+          <Compare />
+        </section>
         <section className="mt-24">
           <h2 className="h2">Works with your stack</h2>
           <p className="max-w-[40rem] text-[var(--muted)]">Snoop runs the project&apos;s own Vitest or Jest tests for the selected component.</p>

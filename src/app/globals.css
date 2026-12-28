@@ -513,3 +513,25 @@ html.try-open [data-page].td-away{visibility:hidden}
   .pkg-row-leaf>*,.pkg-row-3>*{flex:none}
   .pkg-link-left::before,.pkg-link-left::after{left:50%}.pkg-link-left{justify-content:center;padding:0}
 }
+/* How it compares */
+.cmp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.75rem}
+.cmp{width:100%;min-width:720px;border-collapse:collapse;font-size:.9375rem}
+.cmp th,.cmp td{padding:.75rem 1rem;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.cmp tbody tr:last-child>*{border-bottom:0}
+.cmp thead th{font-size:var(--t-small);font-weight:400;color:var(--muted);white-space:nowrap}
+.cmp tbody th{text-align:left;font-weight:400;min-width:15rem}
+.cmp-label{display:block;color:var(--ink)}
+.cmp-note{display:block;margin-top:2px;font-size:var(--t-small);color:var(--muted)}
+.cmp .cmp-us{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.cmp thead .cmp-us{font-weight:500;color:var(--accent-text)}
+.cmp-mark{display:inline-grid;place-items:center;width:16px;height:16px;vertical-align:middle}
+.cmp-dot{display:block;width:12px;height:12px;border-radius:50%}
+.cmp-yes .cmp-dot{background:var(--accent)}
+.cmp-partial .cmp-dot{background:linear-gradient(90deg,var(--accent) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cmp-no .cmp-dot{box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.cmp-na .cmp-dot{width:10px;height:2px;border-radius:2px;background:var(--line-strong)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.cmp thead th:first-child,.cmp tbody th{position:sticky;left:0;z-index:1;background:var(--paper)}
+@media (width<=48rem){
+  .cmp tbody th{min-width:11rem;box-shadow:1px 0 0 var(--line)}
+  .cmp-wrap::after{content:"Scroll for Storybook, DevTools and Onlook";display:block;padding:.5rem 1rem;border-top:1px solid var(--line);font-size:var(--t-small);color:var(--faint);position:sticky;left:0}
+}
