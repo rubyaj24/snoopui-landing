@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Grid3x3, Layers, MousePointer2, Play, RotateCcw, Scan, SquareDashed, X } from 'lucide-react';
+import { ArrowRight, Box, ChevronDown, Copy, Layers, Monitor, MousePointer2, Play, Plus, RotateCcw, Search, X } from 'lucide-react';
 
 /*
  * "Try it now", modelled on usegui.com: the live page shrinks into the Snoop workbench.
@@ -18,6 +18,7 @@ type Geo = { x: number; y: number; s: number; h: number };
 type Pick = {
   el: Element; name: string; tag: string; classes: string; w: number; h: number; text: string;
   styles: [string, string][]; box: { m: number[]; p: number[] }; findings: { tone: 'ok' | 'warn'; text: string }[];
+  attrs: [string, string][]; same: number; file: string; html: string;
 };
 
 const names: Record<string, string> = { h1: 'Heading', h2: 'Heading', h3: 'Heading', p: 'Paragraph', a: 'Link', button: 'Button', img: 'Image', li: 'List item', ol: 'List', ul: 'List', section: 'Section', header: 'Header', footer: 'Footer', figure: 'Figure', pre: 'Code block', code: 'Code', span: 'Text', dt: 'Term', dd: 'Description' };
@@ -66,7 +67,29 @@ function describe(el: Element, s: number): Pick {
       p: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(px),
     },
     findings: tokenFindings(cs),
+    attrs: Array.from(el.attributes).filter((a) => !/^(class|style|data-|aria-hidden)/.test(a.name)).map((a) => [a.name, a.value.length > 48 ? a.value.slice(0, 47) + '…' : a.value] as [string, string]).slice(0, 8),
+    same: sameCount(el),
+    file: sourceFile(el),
+    html: el.outerHTML.length > 2400 ? el.outerHTML.slice(0, 2400) + '\n…' : el.outerHTML,
   };
+}
+
+/* Where this element is defined in the site's source, from what contains it. */
+function sourceFile(el: Element) {
+  if (el.closest('header')) return 'src/components/chrome.tsx';
+  if (el.closest('footer')) return 'src/components/chrome.tsx';
+  if (el.closest('.woof')) return 'src/components/woof-dog.tsx';
+  if (el.closest('.scene')) return 'src/components/step-scenes.tsx';
+  if (el.closest('.hd2')) return 'src/components/hero-demo.tsx';
+  return 'src/app/page.tsx';
+}
+
+/* Elements on the page with the same tag and classes: a stand-in for "used in N places". */
+function sameCount(el: Element) {
+  const cls = (el.getAttribute('class') ?? '').trim();
+  const page = el.closest('[data-page]');
+  if (!page) return 1;
+  return Array.from(page.getElementsByTagName(el.tagName)).filter((x) => (x.getAttribute('class') ?? '').trim() === cls).length || 1;
 }
 
 function pickTarget(t: EventTarget | null, page: HTMLElement): Element | null {
@@ -94,13 +117,14 @@ export function TryDemo() {
   const [state, setState] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
   const [pick, setPick] = useState<Pick | null>(null);
   const [boxModel, setBoxModel] = useState(false);
-  const [inspect, setInspect] = useState(true);
   const [skeleton, setSkeleton] = useState(false);
-  const [grid, setGrid] = useState(false);
-  const inspectRef = useRef(true);
-  inspectRef.current = inspect;
+  const [tab, setTab] = useState<'Preview' | 'Source'>('Preview');
+  const [itab, setITab] = useState<'Props' | 'Styles' | 'Issues'>('Styles');
+  const [query, setQuery] = useState('');
+  const [scale, setScale] = useState(100);
+  const [stats, setStats] = useState({ elements: 0, near: 0, token: '--s-3', tokenPx: 16, tokenUses: 0 });
   const [hint, setHint] = useState('An example plays first.');
-  const [items, setItems] = useState<{ label: string; el: Element }[]>([]);
+  const [items, setItems] = useState<{ label: string; el: Element; issues: number }[]>([]);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -127,6 +151,7 @@ export function TryDemo() {
     const slot = slotRef.current!.getBoundingClientRect();
     const s = slot.width / window.innerWidth;
     geo.current = { x: slot.left, y: slot.top, s, h: slot.height / s };
+    setScale(Math.round(s * 100));
   }, []);
   const tf = () => `translate(${geo.current.x}px, ${geo.current.y}px) scale(${geo.current.s})`;
 
@@ -236,15 +261,28 @@ export function TryDemo() {
     if (!p || !root || state !== 'closed') return;
     opener.current = from;
     scrollY.current = window.scrollY;
-    const list: { label: string; el: Element }[] = [];
-    const add = (label: string, el: Element | null) => { if (el) list.push({ label, el }); };
+    const list: { label: string; el: Element; issues: number }[] = [];
+    const add = (label: string, el: Element | null) => { if (el) list.push({ label, el, issues: 0 }); };
     add('Header', p.querySelector('header'));
     add('Headline', p.querySelector('h1'));
     add('Hero demo', p.querySelector('.hd2'));
     p.querySelectorAll('main section h2').forEach((h) => add((h.textContent ?? '').trim(), h.closest('section')));
     add('Footer', p.querySelector('footer'));
+    /* Real numbers for the chrome: scan the page once for near-token values and token use. */
+    const all = Array.from(p.querySelectorAll('*')).slice(0, 2500);
+    const uses = new Map<string, number>();
+    let near = 0;
+    for (const el of all) {
+      const fs = tokenFindings(getComputedStyle(el));
+      const warn = fs.filter((x) => x.tone === 'warn').length;
+      near += warn;
+      if (warn) list.forEach((it) => { if (it.el.contains(el)) it.issues += warn; });
+      fs.forEach((x) => { const m = x.text.match(/matches (--[\w-]+)/); if (m) uses.set(m[1], (uses.get(m[1]) ?? 0) + 1); });
+    }
+    const top = [...uses.entries()].filter(([k]) => k.startsWith('--s-')).sort((a, b) => b[1] - a[1])[0] ?? ['--s-3', 0];
+    setStats({ elements: all.length, near, token: top[0], tokenPx: SPACE.find(([k]) => k === top[0])?.[1] ?? 16, tokenUses: top[1] });
     setItems(list);
-    setPick(null); setBoxModel(false); setInspect(true); setSkeleton(false); setGrid(false); setHint('An example plays first.');
+    setPick(null); setBoxModel(false); setSkeleton(false); setTab('Preview'); setITab('Styles'); setQuery(''); setHint('An example plays first.');
     root.hidden = false;
     document.documentElement.classList.add('try-open');
     p.style.height = '';
@@ -300,8 +338,8 @@ export function TryDemo() {
     if (!p) return;
     const on = state !== 'closed' && state !== 'closing';
     p.classList.toggle('td-skel', on && skeleton);
-    p.classList.toggle('td-grid', on && grid);
-  }, [state, skeleton, grid]);
+    p.classList.toggle('td-away', on && tab === 'Source');
+  }, [state, skeleton, tab]);
 
   /* Open from any TryDemoButton. */
   useEffect(() => {
@@ -315,23 +353,20 @@ export function TryDemo() {
     const p = page();
     if (!p || state === 'closed') return;
     const onClick = (e: MouseEvent) => {
-      if (!inspectRef.current) { if ((e.target as Element).closest?.('a')) e.preventDefault(); return; }
       e.preventDefault(); e.stopPropagation();
       if (state !== 'open') return;
       stopExample();
       select(pickTarget(e.target, p));
     };
-    const onMove = (e: PointerEvent) => { hoverEl.current = inspectRef.current ? pickTarget(e.target, p) : null; };
+    const onMove = (e: PointerEvent) => { hoverEl.current = pickTarget(e.target, p); };
     const onLeave = () => { hoverEl.current = null; };
     const onDown = () => { if (state === 'open') stopExample(); };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { close(); return; }
-      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]')) return;
       const k = e.key.toLowerCase();
-      if (k === 'v') setInspect((v) => !v);
-      else if (k === 'b') setBoxModel((v) => !v);
+      if (k === 'b') setBoxModel((v) => !v);
       else if (k === 's') setSkeleton((v) => !v);
-      else if (k === 'g') setGrid((v) => !v);
       else return;
       stopExample();
     };
@@ -365,71 +400,164 @@ export function TryDemo() {
     select(el);
   };
 
-  const restart = () => { setPick(null); setBoxModel(false); hoverEl.current = null; const p = page(); if (p) p.scrollTo({ top: 0 }); setTimeout(playExample, 50); };
+  const restart = () => { setPick(null); setBoxModel(false); setSkeleton(false); setTab('Preview'); setITab('Styles'); hoverEl.current = null; const p = page(); if (p) p.scrollTo({ top: 0 }); setTimeout(playExample, 50); };
+
+  const issues = pick ? pick.findings.filter((x) => x.tone === 'warn') : [];
+  const shown = items.filter((it) => it.label.toLowerCase().includes(query.trim().toLowerCase()));
+  const copyBrief = async () => {
+    if (!pick) return;
+    const brief = [`${pick.name} <${pick.tag}> ${pick.classes} ${pick.w}×${pick.h} in ${pick.file}`, ...pick.findings.map((x) => `- ${x.tone === 'warn' ? 'warning' : 'ok'}: ${x.text}`)].join('\n');
+    try { await navigator.clipboard.writeText(brief); setHint('Copied the findings for your coding agent.'); } catch { setHint('Copy is blocked in this browser.'); }
+  };
 
   return (
     <>
     <div ref={rootRef} className="td" hidden role="dialog" aria-modal="true" aria-label="Snoop UI demo">
       <div className="td-desk" data-in="fade" />
+
+      {/* Top bar, as in the workbench */}
       <header className="td-top" data-in="top">
         <span className="td-brand">Snoop <span className="text-[#ff49b4]">UI</span></span>
-        <span className="td-path"><span className="td-live" />localhost:3000 <span>/</span> ui</span>
+        <span className="td-vrule" />
+        <span className="td-project">snoop-website</span>
+        <span className="td-slash">/</span>
+        <span className="td-mono td-soft">/ui</span>
         <span className="td-grow" />
-        <div className="td-tools" role="toolbar" aria-label="Tools">
-          <button type="button" className="td-tool" aria-pressed={inspect} onClick={() => { stopExample(); setInspect((v) => !v); }} title="Inspect (V)" aria-label="Inspect"><MousePointer2 size={15} /></button>
-          <button type="button" className="td-tool" aria-pressed={boxModel} onClick={() => { stopExample(); setBoxModel((v) => !v); }} title="Box model (B)" aria-label="Box model"><Scan size={15} /></button>
-          <button type="button" className="td-tool" aria-pressed={skeleton} onClick={() => { stopExample(); setSkeleton((v) => !v); }} title="Skeleton (S)" aria-label="Skeleton"><SquareDashed size={15} /></button>
-          <button type="button" className="td-tool" aria-pressed={grid} onClick={() => { stopExample(); setGrid((v) => !v); }} title="8px grid (G)" aria-label="Grid"><Grid3x3 size={15} /></button>
-        </div>
-        <span className="td-grow" />        <span className="td-status" aria-live="polite">{hint}</span>
+        <span className="td-lav td-small">DEMO · THIS PAGE</span>
+        <span className="td-count">{stats.elements} elements · {stats.near} issues</span>
         <button type="button" className="td-tool" onClick={restart} aria-label="Start the example again" title="Start again"><RotateCcw size={14} /></button>
-        <button ref={closeRef} type="button" className="td-done" onClick={close}><X size={14} /> Close demo</button>
+        <button ref={closeRef} type="button" className="td-outline" onClick={close}><X size={14} /> Close demo</button>
       </header>
+
+      {/* Explorer */}
       <aside className="td-explorer" data-in="left" aria-label="Explorer">
-        <div className="td-label">Explorer</div>
-        <div className="td-tree-root"><Layers size={14} /> This page</div>
-        {items.map((it) => (
-          <button key={it.label} type="button" className="td-item" aria-pressed={pick?.el === it.el} onClick={() => jump(it.el)}>
-            <Box size={13} strokeWidth={1.7} /><span>{it.label}</span>
+        <div className="td-panel-head"><span>Explorer</span><Plus size={15} strokeWidth={1.5} className="td-soft" /></div>
+        <label className="td-search">
+          <Search size={13} strokeWidth={1.8} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find component…" aria-label="Find component" />
+          <kbd>⌘ K</kbd>
+        </label>
+        <div className="td-label mt-5">Components</div>
+        <div className="td-tree-root"><ChevronDown size={12} className="td-soft" /><Layers size={15} strokeWidth={1.6} /> App</div>
+        {shown.map((it) => (
+          <button key={it.label} type="button" className="td-item" aria-pressed={!!pick && (pick.el === it.el || it.el.contains(pick.el))} onClick={() => jump(it.el)}>
+            <Box size={15} strokeWidth={1.6} /><span className="td-item-name">{it.label}</span>
+            <span className="td-item-status"><i className={it.issues ? 'td-dot-pink' : 'td-dot'} />{it.issues ? `${it.issues} issue${it.issues > 1 ? 's' : ''}` : 'Clear'}</span>
           </button>
         ))}
+        {!shown.length && <p className="td-empty">No match.</p>}
+        <div className="td-label mt-6">Foundations</div>
+        <div className="td-card">
+          <div className="td-mono td-white">{stats.token}</div>
+          <div className="td-soft td-small mt-2">Used {stats.tokenUses}× · {stats.tokenPx} px</div>
+          <div className="td-white td-small mt-1">{stats.near} hardcoded near-matches</div>
+        </div>
+        <div className="td-split td-soft td-small"><span>Colors</span><span>Typography</span></div>
+        <div className="td-card td-usage">
+          <div className="td-soft td-small">COMPONENT USAGE</div>
+          <div className="td-white mt-1 font-medium">{pick ? `Used in ${pick.same} place${pick.same > 1 ? 's' : ''}` : 'Nothing selected'}</div>
+          <div className="td-lav td-small mt-1 flex items-center gap-1">View usage map <ArrowRight size={11} /></div>
+        </div>
       </aside>
-      <div ref={slotRef} className="td-slot" aria-hidden="true" />
+
+      {/* Workspace */}
+      <section className="td-work" data-in="fade" aria-label="Workspace">
+        <div className="td-work-head">
+          <div className="flex items-center gap-3">
+            <span className="td-work-title">{pick ? pick.name : 'This page'}</span>
+            <span className="td-pill">{pick ? `<${pick.tag}>` : 'Page'}</span>
+          </div>
+          <div className="td-mono td-path-line">{pick ? pick.file : 'src/app/page.tsx'}&nbsp;&nbsp;·&nbsp;&nbsp;{pick ? `Used in ${pick.same} place${pick.same > 1 ? 's' : ''}` : `${stats.elements} elements`}</div>
+          <button type="button" className="td-primary td-editor" onClick={() => setHint(pick ? `In your project this opens ${pick.file} in your editor.` : 'Select something first.')}>Open in editor</button>
+          <div className="td-tabs">
+            {(['Preview', 'Source'] as const).map((x) => (
+              <button key={x} type="button" className="td-tab" aria-pressed={tab === x} onClick={() => { stopExample(); setTab(x); }}>{x}</button>
+            ))}
+            <span className="td-grow" />
+            <button ref={boxBtnRef} type="button" className="td-chip" aria-pressed={boxModel} onClick={() => { stopExample(); setBoxModel((v) => !v); }} title="Box model (B)"><i />Box model</button>
+            <button type="button" className="td-chip" aria-pressed={skeleton} onClick={() => { stopExample(); setSkeleton((v) => !v); }} title="Skeleton (S)"><i />Skeleton</button>
+            <span className="td-muted td-small flex items-center gap-1.5"><Monitor size={13} strokeWidth={1.6} /> Desktop</span>
+            <span className="td-muted td-small tabular-nums">{scale}%</span>
+          </div>
+        </div>
+        <div ref={slotRef} className="td-slot" aria-hidden="true" />
+        {tab === 'Source' && (
+          <pre className="td-source td-fade"><code>{pick ? pick.html : 'Select something in Preview to see its markup.'}</code></pre>
+        )}
+      </section>
+
+      {/* Inspector */}
       <aside className="td-inspector" data-in="right" aria-label="Inspector">
-        <div className="td-label">Inspector</div>
+        <div className="td-ins-title">Inspector</div>
+        <div className="td-soft td-ins-sub">{pick ? `${pick.classes || 'no class'} · <${pick.tag}> · ${pick.w} × ${pick.h}` : 'Select something in the page.'}</div>
+        <div className="td-seg" role="tablist">
+          {(['Props', 'Styles', 'Issues'] as const).map((x) => (
+            <button key={x} type="button" role="tab" aria-selected={itab === x} className="td-seg-btn" onClick={() => { stopExample(); setITab(x); }}>
+              {x === 'Issues' ? `Issues · ${issues.length}` : x}
+            </button>
+          ))}
+        </div>
+
         {!pick ? (
-          <p className="td-empty"><MousePointer2 size={14} /> Select something in the page.</p>
+          <p className="td-empty mt-4"><MousePointer2 size={14} /> Click anything in the page.</p>
         ) : (
-          <div key={pick.tag + pick.w + pick.h + pick.text} className="td-fade">
-            <div className="td-title">{pick.name} <span className="td-tag">&lt;{pick.tag}&gt;</span></div>
-            <div className="td-sub">{pick.classes || 'no class'} · {pick.w} × {pick.h}</div>
-            {pick.text && <div className="td-text">“{pick.text}”</div>}
-            <div className="td-label mt-5">Computed style</div>
-            <div className="td-rows">
-              {pick.styles.map(([k, v]) => (
-                <div key={k} className="td-row">
-                  <span>{k}</span>
-                  <b>{k === 'color' ? <><i className="td-swatch" style={{ background: v }} />{rgbToHex(v)}</> : v}</b>
+          <div key={itab + pick.tag + pick.w + pick.h + pick.text} className="td-fade td-ins-body">
+            {itab === 'Styles' && (
+              <>
+                <div className="td-rows">
+                  {pick.styles.map(([k, v]) => (
+                    <div key={k} className="td-row">
+                      <span>{k}</span>
+                      <b>{k === 'color' ? <><i className="td-swatch" style={{ background: v }} />{rgbToHex(v)}</> : v}</b>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <div className="td-label mt-5 flex items-center justify-between">Box model
-              <button ref={boxBtnRef} type="button" role="switch" aria-checked={boxModel} className="td-switch" onClick={() => setBoxModel((b) => !b)} aria-label="Show box model"><span /></button>
-            </div>
-            <div className="td-boxdiagram">
-              <div className="td-bm-m"><em>margin</em><span className="t">{pick.box.m[0]}</span><span className="r">{pick.box.m[1]}</span><span className="b">{pick.box.m[2]}</span><span className="l">{pick.box.m[3]}</span>
-                <div className="td-bm-p"><em>padding</em><span className="t">{pick.box.p[0]}</span><span className="r">{pick.box.p[1]}</span><span className="b">{pick.box.p[2]}</span><span className="l">{pick.box.p[3]}</span>
-                  <div className="td-bm-c">{pick.w} × {pick.h}</div>
+                <div className="td-label mt-5">Box model</div>
+                <div className="td-boxdiagram">
+                  <div className="td-bm-m"><em>margin</em><span className="t">{pick.box.m[0]}</span><span className="r">{pick.box.m[1]}</span><span className="b">{pick.box.m[2]}</span><span className="l">{pick.box.m[3]}</span>
+                    <div className="td-bm-p"><em>padding</em><span className="t">{pick.box.p[0]}</span><span className="r">{pick.box.p[1]}</span><span className="b">{pick.box.p[2]}</span><span className="l">{pick.box.p[3]}</span>
+                      <div className="td-bm-c">{pick.w} × {pick.h}</div>
+                    </div>
+                  </div>
                 </div>
+              </>
+            )}
+            {itab === 'Props' && (
+              <div className="td-rows">
+                <div className="td-row"><span>tag</span><b>{pick.tag}</b></div>
+                {pick.attrs.map(([k, v]) => <div key={k} className="td-row"><span>{k}</span><b>{v || '""'}</b></div>)}
+                {pick.text && <div className="td-row"><span>text</span><b>{pick.text}</b></div>}
               </div>
-            </div>
-            <div className="td-label mt-5">Tokens</div>
-            {pick.findings.length ? pick.findings.map((f) => <div key={f.text} className={`td-finding td-${f.tone}`}>{f.text}</div>) : <div className="td-empty">No spacing or type values to check.</div>}
+            )}
+            {itab === 'Issues' && (
+              <>
+                {issues.length ? issues.map((x, i) => (
+                  <div key={x.text} className="td-issue-card">
+                    <div className="td-white font-medium">0{i + 1} · Near token</div>
+                    <div className="td-white td-small mt-1">{x.text}</div>
+                    <div className="td-mono td-soft td-small mt-1">{pick.file}</div>
+                  </div>
+                )) : <p className="td-empty">No issues for this element.</p>}
+                {pick.findings.filter((x) => x.tone === 'ok').map((x) => <div key={x.text} className="td-finding td-ok">{x.text}</div>)}
+              </>
+            )}
           </div>
         )}
+
+        <button type="button" className="td-primary td-ins-cta" disabled={!pick} onClick={copyBrief}><Copy size={14} /> Copy for agent</button>
+        <p className="td-soft td-small mt-3">Demo · Values are read live from this page.</p>
       </aside>
+
+      {/* Status bar */}
+      <footer className="td-status-bar" data-in="fade">
+        <span className="flex items-center gap-2"><i className="td-dot" />Connected to localhost:3000</span>
+        <span>React · Next.js</span>
+        <span className="td-grow td-hint" aria-live="polite">{hint}</span>
+        <span>Synced just now</span>
+        <span>Snoop UI&nbsp;&nbsp;v0.6</span>
+      </footer>
     </div>
-    <div className="td-layer" hidden={state === 'closed'} aria-hidden="true">
+    <div className="td-layer" hidden={state === 'closed' || tab === 'Source'} aria-hidden="true">
       <div ref={hoverRef} className="td-hover" />
       <div ref={boxRef} className="td-boxov"><div /></div>
       <div ref={selRef} className="td-sel"><span className="td-sel-label">{pick ? `${pick.tag} ${pick.w} × ${pick.h}` : ''}</span></div>
