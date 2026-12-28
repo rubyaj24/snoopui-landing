@@ -480,3 +480,7 @@ html.try-open [data-page].td-away{visibility:hidden}
   .td-work-head{height:120px}.td-slot,.td-source{top:132px}
   .td-tabs{gap:10px}.td-tabs>span{display:none}
 }
+/* Changelog content from the repo */
+.changelog a{text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine){.changelog a:hover{text-decoration-color:currentColor}}
+.changelog h2:first-of-type{margin-top:var(--s-5)}

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { SnoopIcon } from './snoop-icon';
+import { getLatestVersion } from '@/lib/releases';
 
 const repo = 'https://github.com/rubyaj24/snoop-ui';
 
 /* The brand row, as on usegui.com: mark, wordmark, links, and a status pill. `intro` plays the mascot entrance on the home page. */
-export function Header({ intro = false }: { intro?: boolean }) {
+export async function Header({ intro = false }: { intro?: boolean }) {
+  const version = await getLatestVersion();
   return (
     <header className="container-wide pt-12 sm:pt-16">
       <div className={`flex items-center gap-4 ${intro ? 'intro' : ''}`}>
@@ -16,7 +18,7 @@ export function Header({ intro = false }: { intro?: boolean }) {
         <nav className="ml-auto flex items-center gap-5 [font-size:var(--t-small)] text-[var(--muted)]">
           <Link className="text-link hidden sm:inline" href="/docs">Docs</Link>
           <a className="text-link hidden sm:inline" href={repo} target="_blank" rel="noreferrer">GitHub</a>
-          <span className="pill whitespace-nowrap">0.6<span className="hidden sm:inline">&nbsp;· Dev only</span></span>
+          <Link href="/changelog" className="pill text-link whitespace-nowrap" title="Changelog">{version ? `v${version}` : 'Changelog'}<span className="hidden sm:inline">&nbsp;· Changelog</span></Link>
           <ThemeToggle />
         </nav>
       </div>
@@ -30,6 +32,7 @@ export function Footer() {
       <p className="caption max-w-none">
         Snoop UI is <a className="link" href={repo} target="_blank" rel="noreferrer">open source</a>. ·{' '}
         <Link className="link" href="/docs">Documentation</Link> ·{' '}
+        <Link className="link" href="/changelog">Changelog</Link> ·{' '}
         <a className="link" href={`${repo}/issues`} target="_blank" rel="noreferrer">Report an issue</a>
       </p>
     </footer>
