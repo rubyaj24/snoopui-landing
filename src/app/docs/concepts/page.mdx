@@ -1,0 +1,50 @@
+import { ConfidenceCards, DocHeader, PipelineDiagram } from '@/components/doc';
+
+export const metadata = { title: 'Concepts · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="START HERE / 02"
+  title="Concepts"
+  lead="Snoop has one data model that the dashboard, the CLI and CI can all share. These are its parts."
+/>
+
+<PipelineDiagram />
+
+## Manifest
+
+The manifest is a deterministic JSON document that describes your components and how they use each other. It is written to `.snoop/manifest.json` by default.
+
+## Scanner
+
+The scanner reads the files matched by `include` (default `src/**/*.{jsx,tsx}`) and skips `exclude` and build output. It finds components from exported declarations, including default exports and `memo` and `forwardRef` wrappers, and records their props, source location and export name.
+
+### The component graph
+
+- `renders` edges come from JSX usage of an imported or local component.
+- `imports` edges are added only when a module has a single component, so the scanner never guesses which sibling owns an import.
+
+A broken file becomes an entry in `manifest.errors` and never aborts the scan. Parsed files are cached by content hash, so a rescan only re-parses what changed.
+
+### Dead code candidates
+
+The usage map, dead components and unused exports are built from those edges. They come from static analysis, so Snoop labels them as inferred. Dynamic imports and runtime registration can hide real usage, so treat the results as candidates and not proof.
+
+## Diagnostics
+
+A diagnostic is a problem with a source range, a severity, a confidence, a message, an optional fix and a stable fingerprint. Diagnostics are kept apart from the manifest, so a CLI or CI job can consume them on their own.
+
+## Confidence
+
+Every fact Snoop shows carries one of two labels, and the dashboard shows both.
+
+<ConfidenceCards />
+
+Rules favor fewer inferred findings over wider coverage.
+
+## Baseline
+
+A baseline stores the fingerprints of known diagnostics, so a first scan is not a wall of warnings. The fingerprint leaves out line numbers, which means an edit elsewhere in the same file does not bring an old issue back.
+
+## Development only
+
+Snoop is a dev tool. The Vite plugin uses `apply: 'serve'`, and the runtime agent and source tags do not exist in production builds. Nothing is written to your source files.

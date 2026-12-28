@@ -1,0 +1,42 @@
+import { Callout, DocHeader, Step, StepList } from '@/components/doc';
+
+export const metadata = { title: 'Vite · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="INTEGRATIONS / 01"
+  title="Vite"
+  lead="The Vite plugin tags your JSX with source locations, serves the dashboard at /ui and loads the runtime agent into your app. It runs only on the dev server."
+/>
+
+<StepList>
+<Step title="Install the package">
+
+```bash
+npm i -D snoop-ui
+```
+
+</Step>
+<Step title="Add the plugin before React">
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import snoop from 'snoop-ui/vite';
+
+export default defineConfig({
+  plugins: [snoop(), react()],
+});
+```
+
+</Step>
+<Step title="Open the dashboard">
+
+Start the dev server and open `http://localhost:5173/ui`, using your own port.
+
+</Step>
+</StepList>
+
+<Callout title="Canvas mode is Vite-only">
+  On Vite, the Workspace can render the selected component on its own in Canvas mode. On Vite 6 or 7, use `@vitejs/plugin-react` 5.
+</Callout>

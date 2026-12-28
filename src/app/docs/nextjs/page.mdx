@@ -1,0 +1,65 @@
+import { Callout, DocHeader, Step, StepList } from '@/components/doc';
+
+export const metadata = { title: 'Next.js · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="INTEGRATIONS / 02"
+  title="Next.js"
+  lead="snoop-ui/next adds Snoop to a Next.js App Router app: source tagging, a read-only dashboard and runtime measurement. It is development-only and works with Turbopack and webpack on Next.js 15 and 16."
+/>
+
+<StepList>
+<Step title="Run snoop init">
+
+```bash
+npx snoop init
+```
+
+This creates `snoop.config.ts` if it is missing and adds a development-only agent script as the first child of `<body>` in your root layout. Running it twice changes nothing.
+
+</Step>
+<Step title="Add the instrumentation hook">
+
+Put `instrumentation.ts` next to your app directory: in the project root for `app/`, or in `src/` for `src/app/`.
+
+```ts
+// instrumentation.ts
+export async function register() {
+  if (process.env.NODE_ENV === 'production') return;
+
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { register: registerSnoop } = await import('snoop-ui/next');
+    registerSnoop();
+  }
+}
+```
+
+`register()` starts the Snoop HTTP and WebSocket server. The layout tag from step 1 loads the agent.
+
+</Step>
+<Step title="Wrap your Next config">
+
+```ts
+// next.config.ts
+import { withSnoop } from 'snoop-ui/next';
+
+export default withSnoop({
+  // your Next.js config
+});
+```
+
+</Step>
+<Step title="Start the dev server">
+
+```bash
+npm run dev
+```
+
+Your app runs at `http://localhost:3000`. The dashboard runs at `http://127.0.0.1:4123/ui`.
+
+</Step>
+</StepList>
+
+<Callout title="The dashboard has its own port">
+  On Next.js the dashboard is served by the Snoop server and not by the Next dev server, so it does not depend on your app origin. Bookmark the dashboard URL. Canvas mode is Vite-only, so Next.js uses App mode.
+</Callout>

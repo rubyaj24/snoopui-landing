@@ -1,0 +1,63 @@
+import { Callout, ConfidenceCards, DiagnosticIllustration, DocHeader, SweepIllustration } from '@/components/doc';
+
+export const metadata = { title: 'Diagnostics · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="USING SNOOP / 05"
+  title="Diagnostics"
+  lead="Snoop runs a small set of deterministic rules against the manifest, the style index and the measured app. Each finding says where it is and how sure Snoop is."
+/>
+
+<DiagnosticIllustration />
+
+## Severity and confidence
+
+Severity is `error`, `warning` or `info`. Set a rule to `off` to disable it. Confidence is one of two labels.
+
+<ConfidenceCards />
+
+## Rules
+
+Rules fall into three groups by what they need.
+
+| Group | Rules | Needs |
+| --- | --- | --- |
+| Static | `token/hardcoded-match` `token/near-match` `token/undefined-var` `style/redundant-rules` | Source only. Also run by `snoop scan`. |
+| Measured | `layout/proximity` `layout/zero-size` `layout/overflow` `image/failed` `console/error` `render/error` | A route that renders in the preview. |
+| Selection | `a11y/contrast` `a11y/axe` | A selected element. Not part of a sweep. |
+
+The first three static rules are the ones the quickstart covers. `token/hardcoded-match` flags a value that exactly equals a token. `token/near-match` flags a length within `tolerance.px` of a token. `token/undefined-var` flags a `var()` that points at an unknown variable and suggests the closest name.
+
+Configure severities in `snoop.config.ts`:
+
+```ts
+rules: {
+  'token/hardcoded-match': 'warning',
+  'token/near-match': 'info',
+  'token/undefined-var': 'error',
+  'layout/proximity': 'off',
+}
+```
+
+<Callout title="A note on render/error">
+  `render/error` only fires for an element tagged `ErrorBoundary` or `snoop-error-boundary`. Most apps do not produce that tag, so expect it to stay quiet.
+</Callout>
+
+## Baselines
+
+A baseline records known findings, so only new ones show up. Set its path with `baseline` in the config. The fingerprint leaves out line numbers, and measured rules use `file:Component:tag@dLine:col`, so edits above a component do not change it.
+
+## Route sweep
+
+Measured rules only see what is rendered, so one page never covers the whole app. Snoop widens coverage in two ways.
+
+- **Passive.** Every route you visit in the preview is measured once the agent goes quiet.
+- **Sweep routes.** One click visits routes one at a time in the same iframe and records the result for each.
+
+<SweepIllustration />
+
+Routes come from the current route, `sweep.routes` in your config, and same-origin links on each visited page, up to `sweep.maxRoutes`. The sweep only changes the iframe address. It never clicks buttons or submits forms, and a route behind a login measures the login page. Results live in the dashboard session and are not written to disk.
+
+## Test results
+
+The Drawer's Test results tab shows Snoop findings for the selected component and runs the project's own Vitest or Jest tests, filtered by the component's file or relative import. Snoop orchestrates your runner and does not replace it.

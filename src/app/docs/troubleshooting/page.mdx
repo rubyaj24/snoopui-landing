@@ -1,0 +1,47 @@
+import { DocHeader } from '@/components/doc';
+
+export const metadata = { title: 'Troubleshooting · Snoop UI docs' };
+
+<DocHeader eyebrow="REFERENCE / 07" title="Troubleshooting" lead="Start with the symptom you see in the dashboard." />
+
+### The dashboard cannot reach the Snoop server
+
+Check that the dev server is running and that `snoop()` is in `vite.config.ts`. Restart the dev server after adding the plugin.
+
+The dashboard expects its API under `/__snoop`. A proxy that rewrites paths can break it.
+
+### Live updates show "Offline"
+
+The WebSocket bridge could not connect. The dashboard falls back to fetching the manifest over HTTP and shows the last snapshot.
+
+Check that nothing strips WebSocket upgrades and that the page origin matches the dev server host.
+
+### The toolbar says "No app"
+
+The dashboard is connected but the runtime agent in your app is not.
+
+Make sure `snoop()` is in the same Vite config the server used, the app is open in the preview and has finished loading, and the browser console shows no agent error.
+
+### The dashboard shows the wrong components
+
+The tree comes from the last scan. Press **Refresh**, then check `/__snoop/status`.
+
+If it stays stale, check your `include` and `exclude` patterns, and whether the project sits outside the Vite root.
+
+### A component is "not rendered"
+
+Snoop measures the app that is running, so a component that is not on the current route has no box. Navigate to a route that renders it.
+
+Elements hidden with `display: none`, `visibility: hidden`, `opacity: 0` or a zero-size box are treated the same way.
+
+### Inspect clicks open links instead of selecting
+
+Inspect intercepts clicks while it is on. Turn it off to use the app normally.
+
+If clicks do nothing while it is on, the element may come from a dependency or from code the tagging transform skipped. Dynamic components and string-rendered markup are not tagged.
+
+### A style source says "unknown" or "inferred"
+
+The value is still measured and only the label is uncertain. Unknown is normal for CSS-in-JS, cross-origin stylesheets and classes assembled at runtime.
+
+Inferred means several source rules could produce the same runtime selector. Duplicate selectors in different files are the most common cause.

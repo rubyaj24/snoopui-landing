@@ -1,0 +1,85 @@
+import { Callout, DocHeader, Figure, Step, StepList } from '@/components/doc';
+
+export const metadata = { title: 'Installation · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="START HERE / 01"
+  title="Installation"
+  lead="Add Snoop UI to an existing React project, start your dev server, and open the dashboard at /ui. Snoop is development-only and adds nothing to a production build."
+/>
+
+## Requirements
+
+| Tool | Version |
+| --- | --- |
+| Node.js | `>=22.18.0` |
+| React | `^18.3.0` or `^19.0.0` |
+| Vite | `^6.3.1`, `^7.0.0` or `^8.0.0` |
+| Next.js | `^15.0.0` or `^16.0.0` (App Router) |
+| Tailwind CSS | `^3.4.0` or `^4.0.0`, optional |
+
+On Vite 6 or 7, use `@vitejs/plugin-react` 5. Version 6 of the plugin needs Vite 8.
+
+## Set up in four steps
+
+<StepList>
+<Step title="Install the package">
+
+```bash
+npm i -D snoop-ui
+```
+
+The package brings the Vite plugin, the dashboard, the runtime agent and the `snoop` command.
+
+</Step>
+<Step title="Add the plugin">
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import snoop from 'snoop-ui/vite';
+
+export default defineConfig({
+  plugins: [snoop(), react()],
+});
+```
+
+The plugin runs only on the dev server, so nothing is added to your production build. On Next.js, follow the [Next.js guide](/docs/nextjs) instead.
+
+</Step>
+<Step title="Start the dev server">
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5173/ui`, using your own Vite port.
+
+</Step>
+<Step title="Select a component">
+
+Wait for **App connected** in the toolbar, then pick a component in the Explorer. Geometry, computed styles and diagnostics appear in the Inspector.
+
+</Step>
+</StepList>
+
+<Figure
+  src="/images/inspect-components.png"
+  alt="The Snoop dashboard with the Card component selected"
+  caption="The dashboard after step 4. The Card component is selected, with its box model overlaid on the preview and the winning styles listed in the Inspector."
+/>
+
+## Scan without the dashboard
+
+To build the manifest without opening a browser, for example in a script:
+
+```bash
+npx snoop scan
+```
+
+The manifest is written to `.snoop/manifest.json`. Do not create a root `components.json`, because that name belongs to shadcn/ui projects.
+
+<Callout title="Next steps">
+  Read [Concepts](/docs/concepts) for the model behind the dashboard, or jump to [The workbench](/docs/workbench) for a tour of every panel.
+</Callout>

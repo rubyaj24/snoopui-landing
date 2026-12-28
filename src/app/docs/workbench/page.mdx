@@ -1,0 +1,88 @@
+import { Callout, DocHeader, Figure, LayoutDiagram } from '@/components/doc';
+
+export const metadata = { title: 'The workbench · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="USING SNOOP / 03"
+  title="The workbench"
+  lead="The dashboard at /ui has five regions: a header, an Explorer, a Workspace, an Inspector and a bottom drawer."
+/>
+
+<LayoutDiagram />
+
+<Figure
+  src="/images/inspect-components.png"
+  alt="The Snoop dashboard showing the Card component"
+  caption="Explorer on the left, the selected Card in the Workspace with its box model, and the Inspector on the right."
+/>
+
+## Explorer
+
+The Explorer lists what Snoop found and lets you jump to any of it.
+
+- **Components** shows the tree built from `renders` edges. **Application** lists discovered routes with their sweep status.
+- **Search** filters by component name, file or export. Press `⌘K` to focus it.
+- **All**, **Issues** and **Unused** filter the same data. Anything other than All shows a flat list.
+
+## Workspace
+
+The Workspace holds a toolbar and the preview.
+
+| Control | What it does |
+| --- | --- |
+| Canvas / App | Canvas renders the selected component alone, on Vite. App shows your running app in an iframe. |
+| Inspect | Click an element in the app to select the component that renders it. While it is on, clicks do not reach the app. |
+| Isolate | App mode only. Dims everything except the selected component. |
+| Back, Forward, Reload, URL | App mode only. Navigate the iframe. |
+
+### Select and measure
+
+<div className="grid gap-4 md:grid-cols-2">
+  <Figure src="/images/select-card.gif" alt="Clicking a card to select it" caption="Click a card to select it and see its measurements." />
+  <Figure src="/images/inspect-gap.gif" alt="Clicking a gap to inspect spacing" caption="Click a gap to inspect the spacing and see near-match diagnostics." />
+</div>
+
+### Box model and skeleton
+
+Box model sits in the Inspector next to the styles it explains. Skeleton sits in the Code section.
+
+<div className="grid gap-4 md:grid-cols-2">
+  <Figure src="/images/box-model-toggle.gif" alt="Toggling the box model" caption="Box model shows margins, borders and padding." />
+  <Figure src="/images/skeleton-toggle.gif" alt="Toggling the skeleton view" caption="Skeleton shows structure without styling." />
+</div>
+
+## Inspector
+
+The Inspector header shows the selected component, its kinds and where it is used. Each section has its own sub-views.
+
+| Section | Contents |
+| --- | --- |
+| Properties | Declared props with types, required flags and defaults, plus runtime values. A States view holds pseudo-states and the viewport control. |
+| Appearance | Computed styles with provenance and the box model, plus Cascade, Impact and Tokens views. |
+| Code | Source location, export kind, Open in editor, the skeleton, and a Usages tab with call sites and rendered instances. |
+| Quality | Issues for the selected component. **Copy for agent** copies the findings as plain text to paste into a coding agent or an issue. |
+
+<Figure src="/images/variants-and-props.png" alt="Props and variants in the Inspector" caption="Props and variants for a selected component." />
+
+## Usage map
+
+The Usage map link in the header opens `/ui/usage`. It is read-only and built from the manifest, so it works without a connected app. Three views sit behind a segmented control.
+
+- **Clusters** group components by how many others render them directly: Hubs (5 or more), Shared (2 to 4), Single use (1) and Not rendered (0).
+- **Dead components** lists components with no known use.
+- **Unused exports** lists exports that nothing imports.
+
+Expand a row to see who renders it, what it renders, and every call site as `file:line`.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `⌘K` | Focus component search |
+| `↑` `↓` | Move through the tree |
+| `Enter` | Select the component |
+| `←` `→` | Collapse or expand a tree node |
+
+<Callout title="Panel state is remembered">
+  Explorer, Inspector and Drawer open or closed state is saved in your browser, so the dashboard comes back the way you left it.
+</Callout>

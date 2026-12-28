@@ -1,0 +1,47 @@
+import { Badge, Callout, DocHeader, StyleRowIllustration } from '@/components/doc';
+
+export const metadata = { title: 'Styling and provenance · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="USING SNOOP / 04"
+  title="Styling and provenance"
+  lead="For any element you select, Snoop shows the value the browser used and the line of source that produced it."
+/>
+
+## Two layers
+
+1. **Runtime.** Snoop reads the browser's stylesheets and tests each rule against the selected element. This gives the winning declaration, the overridden values and the specificity, whichever tool produced the CSS.
+2. **Static.** Snoop maps each source to a file and line, so a value reads like `padding 16px from .card in Card.module.css:12`.
+
+The Source column in the Inspector joins both layers for every property.
+
+<StyleRowIllustration />
+
+## Source kinds
+
+| Badge | Meaning |
+| --- | --- |
+| <Badge tone="amber">inline</Badge> | A `style` attribute in JSX. |
+| <Badge>css</Badge> | A rule in a global stylesheet. |
+| <Badge tone="purple">module</Badge> | A CSS Modules class. |
+| <Badge tone="green">tailwind</Badge> | A Tailwind utility, v3 or v4. |
+| <Badge tone="red">unknown</Badge> | No static rule explains the winning declaration. |
+
+## Cascade, impact and tokens
+
+- **Cascade** lists every rule that matched, in the order the browser resolved them.
+- **Impact** shows how many places a rule or token affects, before you change it.
+- **Tokens** lists your design tokens, with a color and typography filter.
+
+Impact attributes a rule to components through CSS Modules and selectors that contain the component name. Tailwind v4 utilities such as `bg-brand` are not attributed to the components that use them, so a token used only through utilities can show fewer affected components than it really has.
+
+## Shared rules
+
+- A rule that styles many elements is shown as shared, with the affected count.
+- Dynamic class names from `clsx`, `cva` or ternaries are read-only and labeled.
+- Ambiguous source lines are marked `INFERRED`.
+- Measured values are reported as the browser sees them.
+
+<Callout title="CSS-in-JS and Shadow DOM">
+  Values from CSS-in-JS can appear through the runtime layer, but their source is labeled unknown. Shadow DOM is out of scope.
+</Callout>

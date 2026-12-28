@@ -1,0 +1,97 @@
+import { Callout, DocHeader } from '@/components/doc';
+
+export const metadata = { title: 'Configuration and CLI · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="REFERENCE / 06"
+  title="Configuration and CLI"
+  lead="Snoop works with no configuration. Create snoop.config.ts only when you need to change a default."
+/>
+
+## snoop.config.ts
+
+```ts
+import { defineConfig } from 'snoop-ui';
+
+export default defineConfig({
+  include: ['src/**/*.{jsx,tsx}'],
+  exclude: ['**/*.stories.{js,jsx,ts,tsx}'],
+  tokens: ['src/styles/tokens.css'],
+  tolerance: { px: 1 },
+  layoutProximity: { px: 10 },
+  baseline: '.snoop/baseline.json',
+  basePath: '/ui',
+  appUrl: '/',
+  rules: { 'token/near-match': 'warning' },
+});
+```
+
+### Options
+
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `include` | `src/**/*.{jsx,tsx}` | Files to scan for components. |
+| `exclude` | Build output, tests, stories, `node_modules` | Files to skip. |
+| `tokens` | All scanned CSS | Extra token files. CSS custom properties are found anyway. |
+| `tolerance.px` | `1` | Near-match tolerance for length values. |
+| `layoutProximity.px` | `10` | Minimum gap between measured elements before `layout/proximity` fires. |
+| `baseline` | `.snoop/baseline.json` | Fingerprints of known issues. |
+| `basePath` | `/ui` | Dashboard path. Change it if your app owns `/ui`. |
+| `appUrl` | `/` | App URL loaded in the dashboard iframe. |
+| `rules` | Rule defaults | Per-rule `off`, `info`, `warning` or `error`. |
+| `sweep` | `{ routes: [], maxRoutes: 20, settleMs: 800 }` | Routes to measure, the route cap (max 100) and settle time in ms (100 to 10000). |
+| `editor` | System default | Link template for Open source, using `{file}`, `{line}` and `{col}`. |
+
+## CLI
+
+### snoop init
+
+Creates `snoop.config.ts` if none exists. In a Next.js App Router project it also adds the development-only agent script to the root layout. The edit is idempotent.
+
+```bash
+npx snoop init
+npx snoop init --cwd ./packages/app
+npx snoop init --force
+npx snoop init --port 4200
+```
+
+| Flag | Purpose |
+| --- | --- |
+| `--force` | Overwrite an existing config. |
+| `--cwd <path>` | Project directory. Defaults to the current one. |
+| `--port <number>` | Snoop server port for the agent script. Defaults to 4123. |
+
+### snoop scan
+
+Scans the project, finds exported React components and writes the manifest. It exits successfully when the manifest is written, even if it holds scan warnings.
+
+```bash
+npx snoop scan
+npx snoop scan --out .snoop/manifest.json
+npx snoop scan --config ./config/snoop.config.ts
+npx snoop scan --no-cache
+```
+
+| Flag | Purpose |
+| --- | --- |
+| `--out <path>` | Manifest output path. |
+| `--cwd <path>` | Project directory. |
+| `--config <path>` | Load a specific config file. |
+| `--no-cache` | Skip the content-hash cache. |
+
+## Dev-server endpoints
+
+The plugin adds a small read-only API next to your app. It helps with debugging and with other tools.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `/ui` | The dashboard. |
+| `/__snoop/manifest` | The current manifest. |
+| `/__snoop/styles` | Static style index: tokens, CSS rules, inline styles. |
+| `/__snoop/status` | Scan status, counts and connected agents. |
+| `/__snoop/health` | Liveness probe. |
+| `/__snoop/ws` | WebSocket bridge between the dashboard and the agent. |
+
+<Callout title="Local only">
+  The CLI makes no outbound network calls. The bridge accepts only `GET` and `HEAD` (plus one measurement `POST`) and checks the request origin and a per-session token.
+</Callout>
