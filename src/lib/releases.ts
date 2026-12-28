@@ -26,13 +26,34 @@ export async function getLatestVersion(): Promise<string | null> {
   }
 }
 
+/* Latest version on npm with its publish date (YYYY-MM-DD). */
+export async function getLatestRelease(): Promise<{ version: string; date: string | null } | null> {
+  try {
+    const res = await fetch('https://registry.npmjs.org/snoop-ui', HOUR);
+    if (!res.ok) return null;
+    const data: { 'dist-tags'?: { latest?: string }; time?: Record<string, string> } = await res.json();
+    const version = data['dist-tags']?.latest;
+    if (!version) return null;
+    const when = data.time?.[version];
+    return { version, date: when ? when.slice(0, 10) : null };
+  } catch {
+    return null;
+  }
+}
+
 /* The repo's CHANGELOG.md as sanitized HTML. Relative links point back to GitHub. */
 export async function getChangelogHtml(): Promise<string | null> {
   try {
     const res = await fetch(`https://raw.githubusercontent.com/${REPO}/HEAD/CHANGELOG.md`, HOUR);
     if (!res.ok) return null;
-    const md = (await res.text())
-      .replace(/^# Changelog\s*\n/, '')
+    let md = (await res.text()).replace(/^# Changelog\s*\n/, '');
+    /* The repo changelog can lag npm: if the latest published version has no heading yet,
+       its notes are the "Unreleased" section, so title that section with the version. */
+    const latest = await getLatestRelease();
+    if (latest && !new RegExp(`^## ${latest.version.replace(/\./g, '\\.')}\\b`, 'm').test(md)) {
+      md = md.replace(/^## Unreleased\s*$/m, `## ${latest.version}${latest.date ? ` (${latest.date})` : ''}`);
+    }
+    md = md
       .replace(/\]\((?!https?:|#|mailto:)([^)]+)\)/g, `](https://github.com/${REPO}/blob/HEAD/$1)`);
     const file = await unified()
       .use(remarkParse)
