@@ -111,20 +111,6 @@ export default function Home() {
           </figure>
         </section>
 
-        <section className="mt-24">
-          <h2 className="h2">Set up in a minute</h2>
-          <p className="max-w-[40rem] text-[var(--muted)]">Install the package, add the plugin, and open <code className="text-[.95em]">/ui</code> on your dev server.</p>
-          <pre className="code mt-6"><code>{`// vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import snoop from 'snoop-ui/vite';
-
-export default defineConfig({
-  plugins: [snoop(), react()],
-});`}</code></pre>
-          <p className="caption">The plugin runs only on the dev server. On Next.js, follow the <Link className="link" href="/docs/nextjs">Next.js guide</Link>.</p>
-        </section>
-
         <section id="compare" className="mt-24">
           <h2 className="h2">How it compares</h2>
           <p className="max-w-[40rem] text-[var(--muted)]">
