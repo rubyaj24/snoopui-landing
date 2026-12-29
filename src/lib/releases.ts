@@ -8,16 +8,17 @@ import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 
 /*
- * Release data from the snoop-ui repo and npm, fetched on the server and cached for an hour,
+ * Release data from the snoop-ui repo and npm, fetched on the server and cached for 30 minutes,
  * so the site follows new releases without a redeploy.
  */
 
 const REPO = 'rubyaj24/snoop-ui';
-const HOUR = { next: { revalidate: 3600 } };
+/* How long fetched release data is cached. New releases show up on the site within this time. */
+export const CACHE = { next: { revalidate: 1800 } };
 
 export async function getLatestVersion(): Promise<string | null> {
   try {
-    const res = await fetch('https://registry.npmjs.org/snoop-ui/latest', HOUR);
+    const res = await fetch('https://registry.npmjs.org/snoop-ui/latest', CACHE);
     if (!res.ok) return null;
     const data: { version?: string } = await res.json();
     return data.version ?? null;
@@ -29,7 +30,7 @@ export async function getLatestVersion(): Promise<string | null> {
 /* Latest version on npm with its publish date (YYYY-MM-DD). */
 export async function getLatestRelease(): Promise<{ version: string; date: string | null } | null> {
   try {
-    const res = await fetch('https://registry.npmjs.org/snoop-ui', HOUR);
+    const res = await fetch('https://registry.npmjs.org/snoop-ui', CACHE);
     if (!res.ok) return null;
     const data: { 'dist-tags'?: { latest?: string }; time?: Record<string, string> } = await res.json();
     const version = data['dist-tags']?.latest;
@@ -44,7 +45,7 @@ export async function getLatestRelease(): Promise<{ version: string; date: strin
 /* The repo's CHANGELOG.md as sanitized HTML. Relative links point back to GitHub. */
 export async function getChangelogHtml(): Promise<string | null> {
   try {
-    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/HEAD/CHANGELOG.md`, HOUR);
+    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/HEAD/CHANGELOG.md`, CACHE);
     if (!res.ok) return null;
     let md = (await res.text()).replace(/^# Changelog\s*\n/, '');
     /* The repo changelog can lag npm: if the latest published version has no heading yet,
@@ -74,7 +75,7 @@ export type NpmVersion = { version: string; date: string | null; deprecated: str
 /* Every published version, newest first, including deprecated ones and their npm message. */
 export async function getVersions(): Promise<NpmVersion[] | null> {
   try {
-    const res = await fetch('https://registry.npmjs.org/snoop-ui', HOUR);
+    const res = await fetch('https://registry.npmjs.org/snoop-ui', CACHE);
     if (!res.ok) return null;
     const data: {
       'dist-tags'?: { latest?: string };

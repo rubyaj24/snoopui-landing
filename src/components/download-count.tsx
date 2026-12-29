@@ -1,5 +1,7 @@
+import { CACHE } from '@/lib/releases';
+
 /*
- * npm download count for snoop-ui, fetched on the server and cached for an hour.
+ * npm download count for snoop-ui, fetched on the server and cached for 30 minutes.
  * The npm range API covers at most 18 months, so the total is all-time while the package is
  * younger than that. If npm is unreachable, nothing renders.
  */
@@ -13,8 +15,8 @@ async function getCounts() {
   const start = new Date(end.getTime() - 540 * DAY);
   try {
     const [range, week] = await Promise.all([
-      fetch(`https://api.npmjs.org/downloads/range/${iso(start)}:${iso(end)}/${PKG}`, { next: { revalidate: 3600 } }),
-      fetch(`https://api.npmjs.org/downloads/point/last-week/${PKG}`, { next: { revalidate: 3600 } }),
+      fetch(`https://api.npmjs.org/downloads/range/${iso(start)}:${iso(end)}/${PKG}`, CACHE),
+      fetch(`https://api.npmjs.org/downloads/point/last-week/${PKG}`, CACHE),
     ]);
     if (!range.ok || !week.ok) return null;
     const r: { downloads?: { downloads: number }[] } = await range.json();
