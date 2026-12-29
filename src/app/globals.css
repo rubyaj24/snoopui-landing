@@ -542,3 +542,19 @@ html.try-open [data-page].td-away{visibility:hidden}
 .td-pop code{border-radius:4px;background:#ffffff14;padding:0 4px;font-family:var(--font-mono),monospace;font-size:11.5px;color:#fff;word-break:break-all}
 .td-pop-x{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:6px;background:none;color:#a9a3c2;cursor:pointer}
 @media (hover:hover) and (pointer:fine){.td-pop-x:hover{background:#ffffff14;color:#fff}}
+/* Compare: mark buttons and detail popover */
+.cmp-btn{display:grid;place-items:center;width:32px;height:32px;margin:-8px auto;border:0;border-radius:8px;background:none;padding:0;cursor:help;transition:background-color .14s var(--ease-out)}
+.cmp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+@media (hover:hover) and (pointer:fine){.cmp-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}
+.cmp-tip{position:fixed;z-index:60;transform:translateY(-100%);border-radius:12px;background:var(--raised);padding:12px 14px;font-size:.8125rem;line-height:1.5;color:var(--muted);box-shadow:0 0 0 1px var(--line-strong),0 14px 36px #0000004d;animation:preview-fade .16s var(--ease-out) both}
+.cmp-tip[data-below]{transform:none}
+.cmp-tip::after{content:"";position:absolute;left:var(--arrow);bottom:-5px;width:9px;height:9px;translate:-50% 0;rotate:45deg;background:var(--raised);box-shadow:1px 1px 0 var(--line-strong)}
+.cmp-tip[data-below]::after{bottom:auto;top:-5px;box-shadow:-1px -1px 0 var(--line-strong)}
+.cmp-tip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cmp-tip-head b{font-weight:500;color:var(--ink)}
+.cmp-tip-status{border-radius:999px;padding:1px 8px;font-size:11px;font-weight:500;background:var(--soft);color:var(--ink)}
+.cmp-tip-yes{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text)}
+.cmp-tip-row{margin-top:2px;font-size:12px;color:var(--faint)}
+.cmp-tip p{margin:8px 0 0;color:var(--ink)}
+.cmp-tip-since{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--faint)}
+@media (prefers-reduced-motion:reduce){.cmp-tip{animation:none}}
