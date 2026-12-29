@@ -560,7 +560,7 @@ html.try-open [data-page].td-away{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.cmp-tip{animation:none}}
 /* Odometer: each digit is a wheel of 0-9 that slides to its value. */
 .odo{display:inline-flex;align-items:baseline;height:1.3em;line-height:1.3;font-variant-numeric:tabular-nums}
-.odo-d{display:inline-block;height:1.3em;overflow:hidden}
+.odo-d{display:inline-block;height:1.3em;overflow:hidden;-webkit-user-select:none;user-select:none}
 .odo-col{display:flex;flex-direction:column;transition:transform .8s cubic-bezier(.23,1,.32,1)}
 .odo-col>span{display:block;height:1.3em;line-height:1.3}
 .odo-sep{display:inline-block}

@@ -21,7 +21,9 @@ function Digit({ d }: { d: number }) {
 function Odometer({ value }: { value: number }) {
   const chars = fmt.format(value).split('');
   return (
-    <span className="odo" aria-hidden="true">
+    <span className="odo">
+      {/* The real number as text, so copying or searching the page finds "4,129" and not every wheel digit. */}
+      <span className="sr-only">{fmt.format(value)}</span>
       {chars.map((ch, i) => (/\d/.test(ch) ? <Digit key={chars.length - i} d={Number(ch)} /> : <span key={chars.length - i} className="odo-sep">{ch}</span>))}
     </span>
   );
