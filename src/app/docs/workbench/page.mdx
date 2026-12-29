@@ -1,4 +1,5 @@
-import { Callout, DocHeader, Figure, LayoutDiagram } from '@/components/doc';
+import { Callout, DocHeader, Figure, LayoutDiagram, SceneFigure } from '@/components/doc';
+import { BoxModelScene, MeasureScene, SelectScene, SkeletonScene } from '@/components/step-scenes';
 
 export const metadata = { title: 'The workbench · Snoop UI docs' };
 
@@ -38,8 +39,8 @@ The Workspace holds a toolbar and the preview.
 ### Select and measure
 
 <div className="grid gap-4 md:grid-cols-2">
-  <Figure src="/images/select-card.gif" alt="Clicking a card to select it" caption="Click a card to select it and see its measurements." />
-  <Figure src="/images/inspect-gap.gif" alt="Clicking a gap to inspect spacing" caption="Click a gap to inspect the spacing and see near-match diagnostics." />
+  <SceneFigure caption="Click a card to select it and see its size and source file."><SelectScene /></SceneFigure>
+  <SceneFigure caption="Click a gap to inspect the spacing and see near-match diagnostics."><MeasureScene /></SceneFigure>
 </div>
 
 ### Box model and skeleton
@@ -47,10 +48,9 @@ The Workspace holds a toolbar and the preview.
 Box model sits in the Inspector next to the styles it explains. Skeleton sits in the Code section.
 
 <div className="grid gap-4 md:grid-cols-2">
-  <Figure src="/images/box-model-toggle.gif" alt="Toggling the box model" caption="Box model shows margins, borders and padding." />
-  <Figure src="/images/skeleton-toggle.gif" alt="Toggling the skeleton view" caption="Skeleton shows structure without styling." />
+  <SceneFigure caption="Box model shows margins, borders and padding."><BoxModelScene /></SceneFigure>
+  <SceneFigure caption="Skeleton shows structure without styling."><SkeletonScene /></SceneFigure>
 </div>
-
 ## Inspector
 
 The Inspector header shows the selected component, its kinds and where it is used. Each section has its own sub-views.

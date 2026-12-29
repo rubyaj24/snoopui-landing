@@ -279,3 +279,12 @@ export function PackageGraph() {
     </figure>
   );
 }
+/* A figure that wraps a coded scene instead of an image. */
+export function SceneFigure({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <figure className="my-8">
+      {children}
+      <figcaption className="caption">{caption}</figcaption>
+    </figure>
+  );
+}
