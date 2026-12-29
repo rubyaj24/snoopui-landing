@@ -5,6 +5,7 @@ import { Header, Footer } from '@/components/chrome';
 import { TryDemo, TryDemoButton } from '@/components/try-demo';
 import { WoofDog } from '@/components/woof-dog';
 import { DownloadCount } from '@/components/download-count';
+import { getLatestVersion } from '@/lib/releases';
 import { Compare } from '@/components/compare';
 import { CopyCommand } from '@/components/copy-command';
 import { StyleRowIllustration } from '@/components/doc';
@@ -36,7 +37,8 @@ const usage: [string, [string, number][]][] = [
   ['Not rendered · inferred', [['LegacyModal', 0], ['OldBanner', 0]]],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const version = await getLatestVersion();
   return (
     <>
       <div data-page>
@@ -149,7 +151,7 @@ export default function Home() {
       </main>
       <Footer />
       </div>
-      <TryDemo />
+      <TryDemo version={version} />
     </>
   );
 }

@@ -113,7 +113,7 @@ export function TryDemoButton() {
   );
 }
 
-export function TryDemo() {
+export function TryDemo({ version }: { version?: string | null }) {
   const [state, setState] = useState<'closed' | 'opening' | 'open' | 'closing'>('closed');
   const [pick, setPick] = useState<Pick | null>(null);
   const [boxModel, setBoxModel] = useState(false);
@@ -559,7 +559,7 @@ export function TryDemo() {
         <span>React · Next.js</span>
         <span className="td-grow td-hint" aria-live="polite">{hint}</span>
         <span>Synced just now</span>
-        <span>Snoop UI&nbsp;&nbsp;v0.6</span>
+        <span>Snoop UI{version ? <>&nbsp;&nbsp;v{version}</> : null}</span>
       </footer>
     </div>
     <div className="td-layer" hidden={state === 'closed' || tab === 'Source'} aria-hidden="true">
