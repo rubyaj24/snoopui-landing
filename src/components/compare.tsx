@@ -220,7 +220,7 @@ export function Compare() {
           role="tooltip"
           className="cmp-tip"
           data-below={tip.below || undefined}
-          style={{ left, top: tip.y, width, pointerEvents: tip.pinned ? 'auto' : 'none', ['--arrow' as string]: `${tip.x - left}px` }}
+          style={{ left, ...(tip.below ? { top: tip.y } : { bottom: window.innerHeight - tip.y }), width, pointerEvents: tip.pinned ? 'auto' : 'none', ['--arrow' as string]: `${tip.x - left}px` }}
           onPointerEnter={() => clearTimeout(closeTimer.current)}
           onPointerLeave={hide}
         >

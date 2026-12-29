@@ -546,8 +546,8 @@ html.try-open [data-page].td-away{visibility:hidden}
 .cmp-btn{display:grid;place-items:center;width:32px;height:32px;margin:-8px auto;border:0;border-radius:8px;background:none;padding:0;cursor:help;transition:background-color .14s var(--ease-out)}
 .cmp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:0}
 @media (hover:hover) and (pointer:fine){.cmp-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}
-.cmp-tip{position:fixed;z-index:60;transform:translateY(-100%);border-radius:12px;background:var(--raised);padding:12px 14px;font-size:.8125rem;line-height:1.5;color:var(--muted);box-shadow:0 0 0 1px var(--line-strong),0 14px 36px #0000004d;animation:preview-fade .16s var(--ease-out) both}
-.cmp-tip[data-below]{transform:none}
+.cmp-tip{position:fixed;z-index:60;border-radius:12px;background:var(--raised);padding:12px 14px;font-size:.8125rem;line-height:1.5;color:var(--muted);box-shadow:0 0 0 1px var(--line-strong),0 14px 36px #0000004d;animation:cmp-tip-in .16s var(--ease-out) both}
+@keyframes cmp-tip-in{from{opacity:0}to{opacity:1}}
 .cmp-tip::after{content:"";position:absolute;left:var(--arrow);bottom:-5px;width:9px;height:9px;translate:-50% 0;rotate:45deg;background:var(--raised);box-shadow:1px 1px 0 var(--line-strong)}
 .cmp-tip[data-below]::after{bottom:auto;top:-5px;box-shadow:-1px -1px 0 var(--line-strong)}
 .cmp-tip-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
