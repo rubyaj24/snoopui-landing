@@ -13,7 +13,6 @@ export default async function Changelog() {
       <Header />
       <main className="container-wide mt-16">
         <div className="max-w-[760px]">
-          <div className="eyebrow mb-3">Releases</div>
           <h1 className="section-title">Changelog</h1>
           <p className="lead mt-4 max-w-[40rem]">
             What changed in each release of <code className="font-mono text-[.9em]">snoop-ui</code>.
