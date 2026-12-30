@@ -11,7 +11,12 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 const description = 'A local-first workbench for exploring components, inspecting styles, and understanding your React UI.';
 
+/* Absolute URLs for social images. Vercel supplies the production domain; set NEXT_PUBLIC_SITE_URL to use a custom one. */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'Snoop UI - Understand your UI',
   description,
   openGraph: { title: 'Snoop UI - Understand your UI', description, type: 'website', siteName: 'Snoop UI' },
