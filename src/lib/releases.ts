@@ -14,7 +14,9 @@ import rehypeStringify from 'rehype-stringify';
 
 const REPO = 'rubyaj24/snoop-ui';
 /* How long fetched release data is cached. New releases show up on the site within this time. */
-export const CACHE = { next: { revalidate: 1800 } };
+/* The tag lets /api/revalidate refresh all release data at once when a new version ships. */
+export const RELEASES_TAG = 'releases';
+export const CACHE = { next: { revalidate: 1800, tags: [RELEASES_TAG] } };
 
 export async function getLatestVersion(): Promise<string | null> {
   try {

@@ -29,3 +29,19 @@ Open http://localhost:3000.
 4. Review all feature statements against the current release.
 
 The website is separate from the npm package repository so marketing and documentation changes do not affect package releases.
+
+## Release data
+The latest version, changelog, version table and npm download counts are fetched on the server and cached for 30 minutes.
+After the cache expires, the next visitor can still see the previous copy once while it refreshes in the background.
+
+To refresh straight away when a version ships, set `REVALIDATE_SECRET` on the server (see `.env.example`) and call the endpoint from the
+`snoop-ui` release workflow:
+
+```yaml
+- name: Refresh the website
+  run: |
+    curl --fail -X POST https://YOUR-DOMAIN/api/revalidate \
+      -H "Authorization: Bearer ${{ secrets.WEBSITE_REVALIDATE_SECRET }}"
+```
+
+Use the same value for `WEBSITE_REVALIDATE_SECRET` in the `snoop-ui` repository secrets. Run it after `npm publish`, so the registry already has the new version.
