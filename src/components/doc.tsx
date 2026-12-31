@@ -260,13 +260,12 @@ export function PackageGraph() {
     { name: '@snoopui/cli', role: 'snoop init · snoop scan', href: '#snoopuicli' },
   ];
   const leaf: Pkg[] = [
-    { name: '@snoopui/unplugin', role: 'Tags JSX with data-snoop-src', href: '#snoopuiunplugin' },
     { name: '@snoopui/runtime', role: 'Agent that measures your app', href: '#snoopuiruntime' },
   ];
-  const core: Pkg = { name: '@snoopui/core', role: 'Scanner, styles, rules, schemas, server. Used by every package.', href: '#snoopuicore' };
+  const core: Pkg = { name: '@snoopui/core', role: 'Scanner, source tagging, styles, rules, schemas, server. Used by every package.', href: '#snoopuicore' };
   return (
     <figure className="my-8">
-      <div className="pkg-graph" role="img" aria-label="snoop-ui depends on adapter-vite, adapter-next and cli. adapter-vite uses unplugin and runtime. adapter-next uses adapter-vite. Every package uses core.">
+      <div className="pkg-graph" role="img" aria-label="snoop-ui depends on adapter-vite, adapter-next and cli. adapter-vite uses runtime. adapter-next uses adapter-vite. Every package uses core.">
         <div className="pkg-row"><PkgCard p={top} /></div>
         <div className="pkg-link" aria-hidden="true"><span>depends on</span></div>
         <div className="pkg-row pkg-row-3">{mid.map((p) => <PkgCard key={p.name} p={p} />)}</div>

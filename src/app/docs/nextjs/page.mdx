@@ -15,7 +15,7 @@ export const metadata = { title: 'Next.js · Snoop UI docs' };
 npx snoop init
 ```
 
-This creates `snoop.config.ts` if it is missing and adds a development-only agent script as the first child of `<body>` in your root layout. Running it twice changes nothing.
+`init` detects the App Router and prints a plan before it changes anything. After you confirm, or pass `--yes`, it creates `snoop.config.ts` if it is missing and adds a development-only agent script to the `<body>` of your root layout. Steps 2 and 3 below show up in the plan as code for you to add: `init` never edits `instrumentation.ts` or `next.config`. Running it twice changes nothing.
 
 </Step>
 <Step title="Add the instrumentation hook">
@@ -34,7 +34,7 @@ export async function register() {
 }
 ```
 
-`register()` starts the Snoop HTTP and WebSocket server. The layout tag from step 1 loads the agent.
+`register()` starts the Snoop HTTP and WebSocket server. It does not inject the agent; the layout tag from step 1 does that.
 
 </Step>
 <Step title="Wrap your Next config">
@@ -63,3 +63,15 @@ Your app runs at `http://localhost:3000`. The dashboard runs at `http://127.0.0.
 <Callout title="The dashboard has its own port">
   On Next.js the dashboard is served by the Snoop server and not by the Next dev server, so it does not depend on your app origin. Bookmark the dashboard URL. Canvas mode is Vite-only, so Next.js uses App mode.
 </Callout>
+
+## Production builds
+
+`withSnoop()` keeps Snoop out of production builds on webpack and on Turbopack. Next.js 16 builds with Turbopack by default, and a bug that made `next build` fail there was fixed in 0.6.4, so use 0.6.4 or later on Next.js 16.
+
+## Turbopack dev
+
+Source tags work with `next dev --turbo` on every supported version. On Next.js 15.0 to 15.2, `withSnoop()` writes its Turbopack settings to `experimental.turbo`, the key those versions read. From 15.3 it uses the top-level `turbopack` key. Your own settings under either key are kept.
+
+## Accessibility checks
+
+`a11y/axe` works on Next.js. It is off by default, so turn it on in `snoop.config.ts` with `'a11y/axe': 'warning'`.

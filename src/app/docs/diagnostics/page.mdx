@@ -18,17 +18,33 @@ Severity is `error`, `warning` or `info`. Set a rule to `off` to disable it. Con
 
 ## Rules
 
-Rules fall into three groups by what they need.
+Rules fall into three groups by what they need. The default severity is in the last column.
 
-| Group | Rules | Needs |
-| --- | --- | --- |
-| Static | `token/hardcoded-match` `token/near-match` `token/undefined-var` `style/redundant-rules` | Source only. Also run by `snoop scan`. |
-| Measured | `layout/proximity` `layout/zero-size` `layout/overflow` `image/failed` `console/error` `render/error` | A route that renders in the preview. |
-| Selection | `a11y/contrast` `a11y/axe` | A selected element. Not part of a sweep. |
+| Group | Rule | What it flags | Default |
+| --- | --- | --- | --- |
+| Static | `token/hardcoded-match` | A hardcoded value that exactly equals a token. | warning |
+| Static | `token/near-match` | A length value close to a token. | info |
+| Static | `token/undefined-var` | A `var()` that points at an unknown variable. | error |
+| Static | `token/duplicate` | The same token defined in more than one file. | warning |
+| Static | `token/overridden` | A scoped selector that redefines a root token. Theme selectors such as `.dark` and `[data-theme]` are excluded. | warning |
+| Static | `style/redundant-rules` | Two CSS rules that declare the same styles. | info |
+| Static | `selector/leak` | A global CSS selector that may leak into components. | info |
+| Static | `prop/missing-required` | A JSX call that omits a required prop. Calls that spread props are skipped. | warning |
+| Static | `component/extract-candidate` | Large, repeated or hardcoded JSX worth extracting, capped at 50 suggestions per project. | info |
+| Measured | `layout/proximity` | Two measured elements closer than the gap limit. | info |
+| Measured | `layout/zero-size` | A rendered element with a 0 × 0 box. | warning |
+| Measured | `layout/overflow` | Unintended scrollable overflow. | info |
+| Measured | `image/failed` | An `<img>` that failed to load. | warning |
+| Measured | `console/error` | A `console.error` in the component's subtree. | error |
+| Measured | `render/error` | An error boundary caught a render error. | error |
+| Selection | `a11y/contrast` | Text contrast below WCAG AA. Large text uses 3:1, and transparent backgrounds are skipped. | warning |
+| Selection | `a11y/axe` | axe-core accessibility violations. | off |
 
-The first three static rules are the ones the quickstart covers. `token/hardcoded-match` flags a value that exactly equals a token. `token/near-match` flags a length within `tolerance.px` of a token. `token/undefined-var` flags a `var()` that points at an unknown variable and suggests the closest name.
+Static rules need source only, and `snoop scan` runs them. Measured rules need a route that renders in the preview. Selection rules run on the selected element and report in Quality, and they are not part of a sweep.
 
-Configure severities in `snoop.config.ts`:
+`token/hardcoded-match` flags a value that exactly equals a token, `token/near-match` flags a length within `tolerance.px` of one, and `token/undefined-var` suggests the closest variable name.
+
+Configure severities in `snoop.config.ts`. `a11y/axe` is off until you enable it:
 
 ```ts
 rules: {
@@ -36,17 +52,17 @@ rules: {
   'token/near-match': 'info',
   'token/undefined-var': 'error',
   'layout/proximity': 'off',
+  'a11y/axe': 'warning',
 }
 ```
 
-<Callout title="A note on render/error">
-  `render/error` only fires for an element tagged `ErrorBoundary` or `snoop-error-boundary`. Most apps do not produce that tag, so expect it to stay quiet.
+<Callout title="Making render/error fire">
+  `render/error` only reports for an element marked as your error boundary's fallback. Add `data-snoop-error-boundary="true"` to that element. Without the attribute the rule stays quiet.
 </Callout>
 
 ## Baselines
 
-A baseline records known findings, so only new ones show up. Set its path with `baseline` in the config. The fingerprint leaves out line numbers, and measured rules use `file:Component:tag@dLine:col`, so edits above a component do not change it.
-
+Every diagnostic has a fingerprint that leaves out line numbers, so an edit above a component does not change it. Measured rules use `file:Component:tag@dLine:col`. A baseline would use these fingerprints to hide known findings, but baselines are not applied yet, and the `baseline` option is reserved. They are planned for 0.7.
 ## Route sweep
 
 Measured rules only see what is rendered, so one page never covers the whole app. Snoop widens coverage in two ways.

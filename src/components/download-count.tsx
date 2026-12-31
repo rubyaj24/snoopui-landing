@@ -8,7 +8,7 @@ import { DownloadTicker, type PackageCount } from './download-ticker';
  * younger than that. A package that fails to load is skipped; if all fail, nothing renders.
  */
 
-const PACKAGES = ['@snoopui/core', 'snoop-ui', '@snoopui/runtime', '@snoopui/cli', '@snoopui/adapter-vite', '@snoopui/adapter-next', '@snoopui/unplugin'];
+const PACKAGES = ['@snoopui/core', 'snoop-ui', '@snoopui/runtime', '@snoopui/cli', '@snoopui/adapter-vite', '@snoopui/adapter-next'];
 const DAY = 86_400_000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 

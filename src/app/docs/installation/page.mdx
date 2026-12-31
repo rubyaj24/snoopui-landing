@@ -20,6 +20,22 @@ export const metadata = { title: 'Installation · Snoop UI docs' };
 
 On Vite 6 or 7, use `@vitejs/plugin-react` 5. Version 6 of the plugin needs Vite 8.
 
+### Tested versions
+
+Snoop supports every version in those ranges. CI tests the oldest and newest of each, on every push. Other versions inside a range are expected to work. A problem on any version in range is treated as a bug.
+
+| Dependency | Tested |
+| --- | --- |
+| Node.js | 22.18.0 and 24 |
+| React | 18.3.1 and 19.3 |
+| Vite | 6.3.1 and 8.3 (7 is in range but not tested) |
+| Tailwind CSS | 3.4 and 4.3 |
+| Next.js | 15.0, 15.5 and 16 |
+
+### Other frameworks
+
+`snoop init` supports Vite with React and the Next.js App Router today. For the Next.js Pages Router, TanStack Start, React Router framework mode, Remix and Create React App, it explains why and changes nothing. Adapters for Remix and TanStack are not released yet.
+
 ## Set up in four steps
 
 <StepList>

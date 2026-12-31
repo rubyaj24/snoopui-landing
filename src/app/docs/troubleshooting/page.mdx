@@ -45,3 +45,23 @@ If clicks do nothing while it is on, the element may come from a dependency or f
 The value is still measured and only the label is uncertain. Unknown is normal for CSS-in-JS, cross-origin stylesheets and classes assembled at runtime.
 
 Inferred means several source rules could produce the same runtime selector. Duplicate selectors in different files are the most common cause.
+
+### `next build` fails on Next.js 16
+
+Next.js 16 builds with Turbopack by default. Releases before 0.6.4 could fail there, because Snoop was not kept out of Turbopack production builds. Update `snoop-ui` to 0.6.4 or later.
+
+### The accessibility rule reports nothing
+
+`a11y/axe` is off by default. Turn it on in `snoop.config.ts` with `'a11y/axe': 'warning'`, then select an element. Its findings appear in Quality for that selection. `a11y/contrast` runs on the selected element too.
+
+### `render/error` never fires
+
+The rule only reports for an element you mark as your error boundary's fallback. Add `data-snoop-error-boundary="true"` to that element.
+
+### `snoop init` changed nothing
+
+`init` prints a plan first and writes nothing until you confirm. In a script or CI, with no terminal, add `--yes` to apply the steps, or `--dry-run` to only see the plan. Steps marked `[you]` are changes to your own build config, which Snoop never edits. For the Next.js Pages Router, TanStack Start, React Router framework mode, Remix and Create React App, `init` explains why and makes no changes, because those are not supported yet.
+
+### Imports with `@/` or other aliases show no usages
+
+The scanner follows `paths` and `baseUrl` from `tsconfig.json` or `jsconfig.json`, including `extends`. If an `extends` points at a file that does not exist, the scan prints a warning and the aliases it defines are dropped. Fix the path and rescan.

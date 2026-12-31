@@ -35,32 +35,47 @@ export default defineConfig({
 | `tokens` | All scanned CSS | Extra token files. CSS custom properties are found anyway. |
 | `tolerance.px` | `1` | Near-match tolerance for length values. |
 | `layoutProximity.px` | `10` | Minimum gap between measured elements before `layout/proximity` fires. |
-| `baseline` | `.snoop/baseline.json` | Fingerprints of known issues. |
+| `baseline` | `.snoop/baseline.json` | Reserved for known-issue fingerprints. Baselines are not applied yet (planned for 0.7). |
 | `basePath` | `/ui` | Dashboard path. Change it if your app owns `/ui`. |
 | `appUrl` | `/` | App URL loaded in the dashboard iframe. |
 | `rules` | Rule defaults | Per-rule `off`, `info`, `warning` or `error`. |
+| `extractCandidate` | See the rule page | Thresholds and page globs for `component/extract-candidate`. |
 | `sweep` | `{ routes: [], maxRoutes: 20, settleMs: 800 }` | Routes to measure, the route cap (max 100) and settle time in ms (100 to 10000). |
 | `editor` | System default | Link template for Open source, using `{file}`, `{line}` and `{col}`. |
+| `providers` | Unset | Reserved for isolated-preview providers (planned for 0.7). Not used yet. |
 
 ## CLI
 
 ### snoop init
 
-Creates `snoop.config.ts` if none exists. In a Next.js App Router project it also adds the development-only agent script to the root layout. The edit is idempotent.
+`init` looks at the project first and prints a setup plan. It writes nothing until you confirm.
+
+1. **Detect.** It reads `package.json`, the lockfile and your config files, and reports the framework, package manager, React, TypeScript, Tailwind and test runner, plus which Snoop pieces are already in place.
+2. **Plan.** Each step is marked:
+   - `[snoop]`: `init` does it. It creates `snoop.config.ts` and, in a Next.js App Router project, adds the dev-only agent `<script>` to the `<body>` of the root layout.
+   - `[you]`: a change to your own build config (`vite.config`, `next.config`, `instrumentation.ts`). Snoop never edits these, and the plan shows the exact code to add.
+   - `[done]`: already set up.
+3. **Confirm.** In a terminal it asks `Apply N [snoop] steps? [y/N]`. With `--yes` it applies without asking. Without a terminal (CI, scripts) and without `--yes`, it prints the plan and changes nothing.
+
+Vite with React and the Next.js App Router are supported today. For the Next.js Pages Router, TanStack Start, React Router framework mode, Remix and Create React App, `init` explains why and makes no changes. At a monorepo root it asks you to run it in the app package with `--cwd`.
+
+The layout edit is idempotent: a layout that already references `/__snoop/agent.js` is left alone.
 
 ```bash
-npx snoop init
-npx snoop init --cwd ./packages/app
-npx snoop init --force
-npx snoop init --port 4200
+npx snoop init              # show the plan, then ask
+npx snoop init --dry-run    # show the plan only
+npx snoop init --yes        # apply the [snoop] steps without asking
+npx snoop init --cwd ./apps/web
+npx snoop init --port 4200  # custom Snoop server port for Next.js
 ```
 
 | Flag | Purpose |
 | --- | --- |
-| `--force` | Overwrite an existing config. |
+| `--yes` | Apply the `[snoop]` steps without asking. |
+| `--dry-run` | Print the plan and change nothing. |
+| `--force` | Overwrite an existing `snoop.config.ts`. Otherwise it is reported as done and left alone. |
 | `--cwd <path>` | Project directory. Defaults to the current one. |
-| `--port <number>` | Snoop server port for the agent script. Defaults to 4123. |
-
+| `--port <number>` | Snoop server port for the Next.js agent script. Defaults to 4123, or the port in `snoop.config.ts`. |
 ### snoop scan
 
 Scans the project, finds exported React components and writes the manifest. It exits successfully when the manifest is written, even if it holds scan warnings.
@@ -77,7 +92,9 @@ npx snoop scan --no-cache
 | `--out <path>` | Manifest output path. |
 | `--cwd <path>` | Project directory. |
 | `--config <path>` | Load a specific config file. |
-| `--no-cache` | Skip the content-hash cache. |
+| `--no-cache` | Skip the content-hash cache in `.snoop/cache/scanner.v6.json`. |
+
+Per-file errors are reported in the manifest. A tsconfig `extends` that points at no file produces a scan warning, because it silently drops that config's path aliases. `check` (planned) will exit non-zero when new diagnostics exceed a configured severity. `--update-baseline` and `--report` are not implemented yet.
 
 ## Dev-server endpoints
 

@@ -23,7 +23,7 @@ const steps = [
 
 const faq = [
   ['What does Snoop UI cost?', 'Snoop UI is free and open source. It runs on your computer, inside your own dev server.'],
-  ['Does it change my code?', 'No. Snoop reads your source and measures the running app. It writes nothing to your source files, and nothing is added to a production build.'],
+  ['Does it change my code?', 'No. Snoop reads your source and measures the running app, and nothing is added to a production build. The one exception is snoop init on Next.js, which can add a dev-only script tag to your root layout, and only after you confirm.'],
   ['Do I have to write stories?', 'No. Snoop builds its component catalog from your repository. You can keep Storybook next to it if you already use it.'],
   ['Which projects work?', 'React 18 or 19 apps on Vite 6, 7 or 8, or on Next.js 15 or 16 with the App Router. Tailwind CSS 3 and 4, CSS Modules, global CSS and inline styles are all traced.'],
   ['Is a dead component really dead?', 'Not always. Usage comes from static analysis, so dynamic imports and runtime registration can hide real use. Snoop labels these results as inferred.'],
