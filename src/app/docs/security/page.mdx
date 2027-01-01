@@ -1,0 +1,70 @@
+import { Callout, DocHeader } from '@/components/doc';
+
+export const metadata = { title: 'Security and privacy · Snoop UI docs' };
+
+<DocHeader
+  eyebrow="REFERENCE / 09"
+  title="Security and privacy"
+  lead="Snoop is local-first and intentionally boring about data. It runs on your machine, in development only, and sends nothing anywhere."
+/>
+
+## What runs
+
+- A Vite dev-server plugin, only with `apply: 'serve'`.
+- A local WebSocket bridge for measurement and dashboard commands.
+- A browser runtime agent, injected in development only.
+- A CLI that scans files in the project directory.
+
+## What never happens
+
+- No telemetry, analytics or crash reporting.
+- No outbound network requests at install time or at runtime.
+- No AI service or key handling in core.
+- No production build changes. The plugin does not run for production builds.
+- No source writes during measurement. The tagging transform changes the code in memory as the dev server compiles it, and the file on disk is untouched.
+
+Files are written only under `.snoop/`. `snoop init` may also create `snoop.config.ts` when it does not exist, and on Next.js it can add the dev-only agent script to your root layout, only after you confirm. Snoop never writes your other source files. Source write-back is not implemented.
+
+## The runtime agent
+
+The agent is bundled ahead of time and served by the dev server to the app document. It opens one WebSocket to the local bridge and stays idle until a dashboard asks for measurements or inspect mode.
+
+It reads only the DOM of the app it runs in: geometry, computed style and the `data-snoop-src` attributes the tagging transform added. It does not read files, `localStorage`, cookies or anything outside the app document, and it sends nothing except to the local bridge.
+
+## Local server protections
+
+- **Loopback only.** The dev bridge is meant for `127.0.0.1`. If the Vite server is exposed on a network interface, Snoop warns and write endpoints refuse requests.
+- **Origin and token checks.** WebSocket connections validate the origin and a per-session token, so a page on another site cannot open the bridge. A native client without an `Origin` header is allowed, because a web page cannot drive it.
+- **Next.js adapter.** It binds its server to `127.0.0.1` on a fixed port (4123 by default). It allows only the app origins you list (`http://localhost:3000` and `http://127.0.0.1:3000` by default) on the WebSocket and on `/__snoop/session`, by exact match with no wildcard. The token check still applies to every socket.
+- **Host header check.** Every Snoop route compares the `Host` header with the address the server is bound to, which blocks DNS rebinding. On a dev server exposed with `--host`, requests that arrive through a LAN address are refused, so the dashboard only works from the same machine.
+- **Read-only API.** Only `GET` and `HEAD` are accepted, and the dashboard serves files only from its own build directory.
+- **Frame limit.** WebSocket frames larger than 8 MB are refused instead of buffered.
+- **Session token.** It is generated for each dev-server session and handed to the dashboard through `/__snoop/session`. It is not written to disk and never leaves the machine.
+
+### The two endpoints that compute
+
+`POST /__snoop/measured` is the one exception to read-only. It only computes: it runs the measured rules over elements the dashboard posts and returns diagnostics. It needs the session token in `x-snoop-token`, rejects any cross-origin `Origin`, sends no CORS headers, accepts at most 2 MB and 5000 elements, and writes nothing. The dashboard also posts the selected element's detail there, so `a11y/contrast` and `a11y/axe` run on the selected element only.
+
+`GET /__snoop/tests?component=<id>` runs the project's own tests for one component, with the same guards. The component must be in the manifest. Snoop then runs the local `vitest` or `jest` from `node_modules/.bin` with an argument list, never a shell, only on test files found next to that component, with a 60 second timeout that kills the whole process group. It writes a temporary JSON report under the system temp directory and deletes it.
+
+## What code in your app can reach
+
+With the Vite adapter the dashboard is served from your dev server, so it shares an origin with your app. Any script running in your app's pages during development, including its dependencies, can read the session token from `/__snoop/session` and then use the dashboard API: read the manifest, styles and diagnostics, drive the agent over the WebSocket, and run the project's tests. That is the same trust such code already has, since it can fetch your source files from the dev server directly. Pages on other sites cannot, because they fail the host, origin and token checks.
+
+The agent loads axe-core by fetching `/__snoop/axe-core.js` and evaluating it, from your Vite dev server or, on Next.js, from the Snoop server on `127.0.0.1`. An app whose Content Security Policy forbids `unsafe-eval` in development does not get `a11y/axe` results. Nothing else is affected.
+
+## What the dashboard can see
+
+The dashboard renders your app in a same-origin iframe and reads the manifest the scanner produced from your source files. It does not read files outside the project, and it sends nothing anywhere.
+
+For style provenance, the dev server reads CSS files inside the project's `include` scope plus any configured token files. CSS Modules pass through Vite's own `transformRequest`, so the class map comes from the same build the app runs, and Snoop does not execute project CSS itself. The style index stays on the local dev server and is served only at `/__snoop/styles`.
+
+## Dependency advisories
+
+CI runs `pnpm audit --prod --audit-level high` on every push, so a known high-severity advisory in anything the published packages install fails the build. Dev tooling is kept on patched versions.
+
+There is one documented exception. The `demo-legacy` fixture stays on Vite 6.3.1, the oldest Vite the supported range allows, so CI keeps testing it. Its Vite advisories are listed with the reason. The fixture is never published, and its dev server only runs locally and in CI. Your own app uses whatever Vite you install, because Snoop does not install Vite for you.
+
+<Callout title="Reporting a problem">
+  A security policy and a private reporting channel will be published before the first public release. Until then, open an issue on [GitHub](https://github.com/rubyaj24/snoop-ui/issues) without putting exploit details in it.
+</Callout>

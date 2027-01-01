@@ -70,7 +70,7 @@ Your app runs at `http://localhost:3000`. The dashboard runs at `http://127.0.0.
 
 ## Turbopack dev
 
-Source tags work with `next dev --turbo` on every supported version. On Next.js 15.0 to 15.2, `withSnoop()` writes its Turbopack settings to `experimental.turbo`, the key those versions read. From 15.3 it uses the top-level `turbopack` key. Your own settings under either key are kept.
+Source tags work with `next dev --turbo` on every supported version. On Next.js 15.0 to 15.2, `withSnoop()` writes its Turbopack settings to `experimental.turbo`, the key those versions read. From 15.3 it uses the top-level `turbopack` key. Your own settings under either key are kept. CI tests Next.js 15.0, 15.5 and 16, and 0.6.5 fixed missing source tags on 15.0 to 15.2.
 
 ## Accessibility checks
 
