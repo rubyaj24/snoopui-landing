@@ -72,6 +72,10 @@ Your app runs at `http://localhost:3000`. The dashboard runs at `http://127.0.0.
 
 Source tags work with `next dev --turbo` on every supported version. On Next.js 15.0 to 15.2, `withSnoop()` writes its Turbopack settings to `experimental.turbo`, the key those versions read. From 15.3 it uses the top-level `turbopack` key. Your own settings under either key are kept. CI tests Next.js 15.0, 15.5 and 16, and 0.6.5 fixed missing source tags on 15.0 to 15.2.
 
+## In the 0.7 alpha
+
+The alpha adds an isolated canvas for Next.js, where `snoop init` offers a dev-only route, and it serves the dashboard on your app's own origin, at `http://localhost:3000/ui`. The `127.0.0.1:4123` address keeps working. See [Try the alpha](/docs/alpha).
+
 ## Accessibility checks
 
 `a11y/axe` works on Next.js. It is off by default, so turn it on in `snoop.config.ts` with `'a11y/axe': 'warning'`.

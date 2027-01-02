@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { Footer, Header } from '@/components/chrome';
-import { getChangelogHtml, getLatestVersion, getVersions } from '@/lib/releases';
+import Link from 'next/link';
+import { getAlphaRelease, getChangelogHtml, getLatestVersion, getVersions } from '@/lib/releases';
 
 export const metadata: Metadata = { title: 'Changelog · Snoop UI', description: 'What changed in each Snoop UI release.' };
 
 const repo = 'https://github.com/rubyaj24/snoop-ui';
 
 export default async function Changelog() {
-  const [html, version, versions] = await Promise.all([getChangelogHtml(), getLatestVersion(), getVersions()]);
+  const [html, version, versions, alpha] = await Promise.all([getChangelogHtml(), getLatestVersion(), getVersions(), getAlphaRelease()]);
   return (
     <>
       <Header />
@@ -22,7 +23,22 @@ export default async function Changelog() {
             <a className="link" href={`${repo}/releases`} target="_blank" rel="noreferrer">GitHub releases</a> ·{' '}
             <a className="link" href="https://www.npmjs.com/package/snoop-ui?activeTab=versions" target="_blank" rel="noreferrer">npm versions</a>
           </p>
-          {html ? (
+          {alpha && (
+            <div className="mt-8 rounded-xl border rule bg-[var(--soft)] p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="badge badge-purple">alpha</span>
+                <span className="font-medium text-[var(--ink)]">{alpha.version}</span>
+                {alpha.date && <span className="[font-size:var(--t-small)] text-[var(--faint)]">{alpha.date}</span>}
+              </div>
+              <p className="mt-2 text-[var(--muted)]">
+                A preview of the next release, published under the <code className="font-mono text-[.9em]">alpha</code> tag. Installing{' '}
+                <code className="font-mono text-[.9em]">snoop-ui</code> still gives you the stable {version ?? 'release'}.
+              </p>
+              <p className="mt-3 [font-size:var(--t-small)]">
+                <Link className="link" href="/docs/alpha">See what is in the alpha and how to try it</Link>
+              </p>
+            </div>
+          )}          {html ? (
             <div className="doc-content changelog mt-10 pb-20" dangerouslySetInnerHTML={{ __html: html }} />
           ) : (
             <p className="mt-10 pb-20 text-[var(--muted)]">
@@ -46,9 +62,10 @@ export default async function Changelog() {
                         <td className="tabular-nums">{v.date ?? '—'}</td>
                         <td>
                           {v.latest && <span className="badge badge-green">latest</span>}
+                          {v.alpha && !v.deprecated && <span className="badge badge-purple">alpha</span>}
                           {v.deprecated && <><span className="badge badge-red">deprecated</span> <span className="ml-1">{v.deprecated}</span></>}
-                          {!v.latest && !v.deprecated && v.prerelease && <span className="badge badge-amber">pre-release</span>}
-                          {!v.latest && !v.deprecated && !v.prerelease && <span className="badge">release</span>}
+                          {!v.latest && !v.alpha && !v.deprecated && v.prerelease && <span className="badge badge-amber">pre-release</span>}
+                          {!v.latest && !v.alpha && !v.deprecated && !v.prerelease && <span className="badge">release</span>}
                         </td>
                       </tr>
                     ))}

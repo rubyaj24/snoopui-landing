@@ -45,7 +45,7 @@ Rules favor fewer inferred findings over wider coverage.
 
 A baseline will store the fingerprints of known diagnostics, so a first scan is not a wall of warnings. The fingerprint leaves out line numbers, which means an edit elsewhere in the same file does not bring an old issue back.
 
-Diagnostics already carry these fingerprints, but baselines are not applied yet. They are planned for 0.7.
+Diagnostics already carry these fingerprints, but baselines are not applied in the stable release. The 0.7 alpha applies them: `snoop scan --update-baseline` records the current findings in `.snoop/baseline.json`, and known findings are then hidden. See [Try the alpha](/docs/alpha).
 ## Development only
 
 Snoop is a dev tool. The Vite plugin uses `apply: 'serve'`, and the runtime agent and source tags do not exist in production builds. The plugin writes nothing to your source files. The one exception is snoop init on Next.js, which can add a dev-only script tag to your root layout, and only after you confirm.

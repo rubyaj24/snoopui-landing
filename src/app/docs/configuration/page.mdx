@@ -3,7 +3,7 @@ import { Callout, DocHeader } from '@/components/doc';
 export const metadata = { title: 'Configuration and CLI · Snoop UI docs' };
 
 <DocHeader
-  eyebrow="REFERENCE / 07"
+  eyebrow="REFERENCE / 08"
   title="Configuration and CLI"
   lead="Snoop works with no configuration. Create snoop.config.ts only when you need to change a default."
 />
@@ -35,14 +35,14 @@ export default defineConfig({
 | `tokens` | All scanned CSS | Extra token files. CSS custom properties are found anyway. |
 | `tolerance.px` | `1` | Near-match tolerance for length values. |
 | `layoutProximity.px` | `10` | Minimum gap between measured elements before `layout/proximity` fires. |
-| `baseline` | `.snoop/baseline.json` | Reserved for known-issue fingerprints. Baselines are not applied yet (planned for 0.7). |
+| `baseline` | `.snoop/baseline.json` | Reserved for known-issue fingerprints. Not applied in the stable release. The 0.7 alpha applies it. |
 | `basePath` | `/ui` | Dashboard path. Change it if your app owns `/ui`. |
 | `appUrl` | `/` | App URL loaded in the dashboard iframe. |
 | `rules` | Rule defaults | Per-rule `off`, `info`, `warning` or `error`. |
 | `extractCandidate` | See the rule page | Thresholds and page globs for `component/extract-candidate`. |
 | `sweep` | `{ routes: [], maxRoutes: 20, settleMs: 800 }` | Routes to measure, the route cap (max 100) and settle time in ms (100 to 10000). |
 | `editor` | System default | Link template for Open source, using `{file}`, `{line}` and `{col}`. |
-| `providers` | Unset | Reserved for isolated-preview providers (planned for 0.7). Not used yet. |
+| `providers` | Unset | Reserved in the stable release. The 0.7 alpha replaces it with `isolation`. |
 
 ## CLI
 
@@ -94,7 +94,7 @@ npx snoop scan --no-cache
 | `--config <path>` | Load a specific config file. |
 | `--no-cache` | Skip the content-hash cache in `.snoop/cache/scanner.v6.json`. |
 
-Per-file errors are reported in the manifest. A tsconfig `extends` that points at no file produces a scan warning, because it silently drops that config's path aliases. `check` (planned) will exit non-zero when new diagnostics exceed a configured severity. `--update-baseline` and `--report` are not implemented yet.
+Per-file errors are reported in the manifest. A tsconfig `extends` that points at no file produces a scan warning, because it silently drops that config's path aliases. `check` (planned) will exit non-zero when new diagnostics exceed a configured severity. `--report` is not implemented yet, and `--update-baseline` only exists in the 0.7 alpha. See [Try the alpha](/docs/alpha).
 
 ## Dev-server endpoints
 

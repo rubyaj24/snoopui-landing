@@ -3,7 +3,7 @@ import { Callout, ConfidenceCards, DiagnosticIllustration, DocHeader, SweepIllus
 export const metadata = { title: 'Diagnostics · Snoop UI docs' };
 
 <DocHeader
-  eyebrow="USING SNOOP / 05"
+  eyebrow="USING SNOOP / 06"
   title="Diagnostics"
   lead="Snoop runs a small set of deterministic rules against the manifest, the style index and the measured app. Each finding says where it is and how sure Snoop is."
 />
@@ -62,7 +62,7 @@ rules: {
 
 ## Baselines
 
-Every diagnostic has a fingerprint that leaves out line numbers, so an edit above a component does not change it. Measured rules use `file:Component:tag@dLine:col`. A baseline would use these fingerprints to hide known findings, but baselines are not applied yet, and the `baseline` option is reserved. They are planned for 0.7.
+Every diagnostic has a fingerprint that leaves out line numbers, so an edit above a component does not change it. Measured rules use `file:Component:tag@dLine:col`. A baseline uses these fingerprints to hide known findings. The stable release does not apply baselines yet, and the `baseline` option is reserved. The 0.7 alpha applies them: `snoop scan --update-baseline` writes `.snoop/baseline.json`, known findings are hidden in the dashboard and API, and the header shows how many. See [Try the alpha](/docs/alpha).
 ## Route sweep
 
 Measured rules only see what is rendered, so one page never covers the whole app. Snoop widens coverage in two ways.

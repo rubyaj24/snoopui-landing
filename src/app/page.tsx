@@ -5,7 +5,7 @@ import { Header, Footer } from '@/components/chrome';
 import { TryDemo, TryDemoButton } from '@/components/try-demo';
 import { WoofDog } from '@/components/woof-dog';
 import { DownloadCount } from '@/components/download-count';
-import { getLatestVersion } from '@/lib/releases';
+import { getAlphaRelease, getLatestVersion } from '@/lib/releases';
 import { Compare } from '@/components/compare';
 import { CopyCommand } from '@/components/copy-command';
 import { StyleRowIllustration } from '@/components/doc';
@@ -38,7 +38,7 @@ const usage: [string, [string, number][]][] = [
 ];
 
 export default async function Home() {
-  const version = await getLatestVersion();
+  const [version, alpha] = await Promise.all([getLatestVersion(), getAlphaRelease()]);
   return (
     <>
       <div data-page>
@@ -62,7 +62,15 @@ export default async function Home() {
           <p className="mt-2 [font-size:var(--t-small)] text-[var(--muted)]">
             Works with React, Vite and Next.js. Snoop UI is <a className="link" href={repo} target="_blank" rel="noreferrer">open source</a>.
           </p>
-          {/* Hero workbench replica, hidden for now. Restore by uncommenting. */}
+          {alpha && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 [font-size:var(--t-small)] text-[var(--muted)]">
+              <span className="badge badge-purple">alpha</span>
+              <span>
+                <code className="font-mono text-[.9em] text-[var(--ink)]">{alpha.version}</code> is out.{' '}
+                <Link className="link" href="/docs/alpha">See what is new and how to try it</Link>
+              </span>
+            </p>
+          )}          {/* Hero workbench replica, hidden for now. Restore by uncommenting. */}
           {/* <HeroDemo /> */}
         </section>
 
