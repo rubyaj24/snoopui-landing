@@ -37,7 +37,7 @@ The site is separate from the npm package repository, so marketing and documenta
 
 ## Run locally
 
-Requires Node.js 22.18 or newer.
+Requires Node.js 20.9 or newer, the minimum for Next.js 16.
 
 ```bash
 npm install
